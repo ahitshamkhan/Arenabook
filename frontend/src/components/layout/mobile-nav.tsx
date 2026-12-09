@@ -8,7 +8,8 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu } from "lucide-react";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { MobileAccount } from "@/components/auth/account-controls";
+import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -71,13 +72,7 @@ export function MobileNav() {
         </nav>
 
         <div className="mt-auto border-t p-4">
-          <Link
-            href="/login"
-            onClick={close}
-            className={buttonVariants({ variant: "dark", className: "w-full" })}
-          >
-            Login / Sign Up
-          </Link>
+          <MobileAccount onNavigate={close} />
         </div>
       </SheetContent>
     </Sheet>

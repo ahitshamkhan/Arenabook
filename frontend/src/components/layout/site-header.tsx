@@ -1,6 +1,4 @@
-import Link from "next/link";
-
-import { buttonVariants } from "@/components/ui/button";
+import { HeaderAccount } from "@/components/auth/account-controls";
 import { Logo } from "@/components/layout/logo";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavLink } from "@/components/layout/nav-link";
@@ -31,15 +29,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link
-            href="/login"
-            className={buttonVariants({
-              variant: "dark",
-              className: "hidden text-xs tracking-wider uppercase sm:inline-flex",
-            })}
-          >
-            Login / Sign Up
-          </Link>
+          <HeaderAccount />
           <MobileNav />
         </div>
       </div>

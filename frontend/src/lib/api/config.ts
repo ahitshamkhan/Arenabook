@@ -12,3 +12,9 @@ export function normalizeBaseUrl(value: string | undefined): string {
  * so changing it requires a rebuild.
  */
 export const API_URL = normalizeBaseUrl(process.env.NEXT_PUBLIC_API_URL);
+
+/**
+ * When "true", every service calls the in-browser mock backend
+ * (src/lib/api/mocks) instead of the real API. Inlined at build time.
+ */
+export const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
