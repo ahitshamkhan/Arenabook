@@ -8,7 +8,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AtSign, CheckCircle2, MailCheck, MailX } from "lucide-react";
 
-import { Field, SubmitButton, describedBy } from "@/components/auth/form-parts";
+import { Field, SubmitButton, describedBy } from "@/components/forms/form-parts";
 import { IconInput } from "@/components/auth/icon-input";
 import {
   ResendStatusText,

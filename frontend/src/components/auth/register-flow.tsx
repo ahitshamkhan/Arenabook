@@ -16,7 +16,7 @@ import {
   describedBy,
   errorId,
   fieldName,
-} from "@/components/auth/form-parts";
+} from "@/components/forms/form-parts";
 import { IconInput } from "@/components/auth/icon-input";
 import { PasswordInput } from "@/components/auth/password-input";
 import {

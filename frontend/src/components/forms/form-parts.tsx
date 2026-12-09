@@ -12,6 +12,14 @@ export function fieldName(target: EventTarget): string {
   return target instanceof HTMLInputElement ? target.name : "";
 }
 
+/** Copy of a field-error map without one key. */
+export function omitKey<T extends Record<string, unknown>>(obj: T, key: string): T {
+  if (!(key in obj)) return obj;
+  const next = { ...obj };
+  delete next[key];
+  return next;
+}
+
 /** Id of the error text for a field, for aria-describedby. */
 export const errorId = (id: string) => `${id}-error`;
 
@@ -95,18 +103,22 @@ export function FormNotice({ tone, children, className }: NoticeProps) {
 
 type SubmitProps = {
   submitting: boolean;
+  disabled?: boolean;
+  /** id of the form, when the button sits outside it (dialog footers). */
+  form?: string;
   submittingLabel: string;
   children: React.ReactNode;
   className?: string;
 };
 
 /** Full-width pill submit; disabled with a spinner while the request runs. */
-export function SubmitButton({ submitting, submittingLabel, children, className }: SubmitProps) {
+export function SubmitButton({ submitting, disabled, form, submittingLabel, children, className }: SubmitProps) {
   return (
     <Button
       type="submit"
+      form={form}
       size="lg"
-      disabled={submitting}
+      disabled={submitting || disabled}
       aria-busy={submitting || undefined}
       className={cn("group mt-2 w-full", className)}
     >

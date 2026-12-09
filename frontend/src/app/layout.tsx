@@ -4,6 +4,7 @@ import "./globals.css";
 
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { DemoModeBadge } from "@/components/demo/demo-mode-badge";
+import { Toaster } from "@/components/ui/sonner";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -35,6 +36,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AuthProvider>
           {children}
           <DemoModeBadge />
+          <Toaster position="top-center" closeButton />
+
         </AuthProvider>
       </body>
     </html>

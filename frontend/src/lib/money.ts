@@ -31,12 +31,25 @@ export function moneyEquals(a: Money, b: Money): boolean {
   return a.currency === b.currency && toPaisa(a.amount) === toPaisa(b.amount);
 }
 
+/**
+ * What an admin typed -> canonical amount string, or null when invalid.
+ * "1,500" -> "1500.00", "1500.5" -> "1500.50", " 800 " -> "800.00". String-only, no floats.
+ */
+export function normalizeAmount(input: string): string | null {
+  const cleaned = input.replace(/[,\s]/g, "").replace(/^0+(?=\d)/, "");
+  if (!/^\d{1,9}(\.\d{0,2})?$/.test(cleaned)) return null;
+  const [whole, fraction = ""] = cleaned.split(".");
+  return `${whole}.${fraction.padEnd(2, "0")}`;
+}
+
+/** Amount string for an input box: "1500.00" -> "1500", "1500.50" -> "1500.50". */
+export function amountForInput(amount: string): string {
+  return amount.endsWith(".00") ? amount.slice(0, -3) : amount;
+}
+
 /** {"amount": "1500.00"} -> "PKR 1,500". Drops ".00", keeps real paisa. */
 export function formatMoney(money: Money): string {
-  const paisa = toPaisa(money.amount);
-  const value = new Intl.NumberFormat("en-PK", {
-    minimumFractionDigits: paisa % 100 === 0 ? 0 : 2,
-    maximumFractionDigits: 2,
-  }).format(paisa / 100);
-  return `${money.currency} ${value}`;
+  const [whole, fraction = ""] = fromPaisa(toPaisa(money.amount)).split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return `${money.currency} ${grouped}${fraction === "00" ? "" : `.${fraction}`}`;
 }
