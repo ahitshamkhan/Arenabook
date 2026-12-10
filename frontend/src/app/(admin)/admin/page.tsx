@@ -1,21 +1,16 @@
 import type { Metadata } from "next";
-import { LayoutGrid } from "lucide-react";
 
-import { PageHeader } from "@/components/layout/page-header";
-import { PlaceholderCard } from "@/components/layout/placeholder-card";
+import { AdminOverview } from "@/components/admin/admin-overview";
 
-export const metadata: Metadata = { title: "Overview" };
+export const metadata: Metadata = {
+  // The layout's title template only applies to the routes below it.
+  title: { absolute: "Overview | ArenaBook Admin" },
+};
+
+// Renders only once the browser knows who is signed in (RequireAuth), so the
+// dev-time instant-navigation check doesn't apply.
+export const instant = false;
 
 export default function AdminOverviewPage() {
-  return (
-    <div className="flex flex-col gap-8">
-      <PageHeader
-        title="Overview"
-        description="Today at a glance: bookings, pending requests and court usage."
-      />
-      <PlaceholderCard icon={LayoutGrid} title="Dashboard coming soon">
-        KPIs, the court timeline and pending requests will appear here once bookings are live.
-      </PlaceholderCard>
-    </div>
-  );
+  return <AdminOverview />;
 }

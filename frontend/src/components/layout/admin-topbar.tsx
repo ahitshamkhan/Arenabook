@@ -1,3 +1,4 @@
+import { AdminTopbarAccount } from "@/components/auth/account-controls";
 import { AdminMobileNav } from "@/components/layout/admin-mobile-nav";
 
 /** Slim glass top bar from design/facility-operations-overview. */
@@ -16,13 +17,7 @@ export function AdminTopbar() {
         </p>
       </div>
 
-      <span
-        role="img"
-        aria-label="Signed-in account"
-        className="flex size-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
-      >
-        FA
-      </span>
+      <AdminTopbarAccount />
     </header>
   );
 }

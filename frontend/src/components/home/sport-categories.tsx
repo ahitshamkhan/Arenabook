@@ -28,7 +28,7 @@ export function SportCategories() {
         {sports.map((sport) => (
           <li key={sport.slug}>
             <Link
-              href={`/facilities?sport=${sport.slug}`}
+              href={`/facilities?sport=${sport.code}`}
               className="group relative flex h-80 flex-col justify-end overflow-hidden rounded-2xl bg-foreground p-6 shadow-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 lg:h-[440px]"
             >
               {sport.image ? (

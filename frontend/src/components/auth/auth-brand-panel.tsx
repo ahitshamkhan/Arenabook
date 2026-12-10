@@ -17,7 +17,9 @@ export function AuthBrandPanel() {
         src="/images/auth-panel.jpg"
         alt=""
         fill
-        sizes="(min-width: 1024px) 40vw, 0px"
+        loading="eager"
+        // Hidden below lg: 1px makes phones pick the smallest file.
+        sizes="(min-width: 1024px) 40vw, 1px"
         className="object-cover opacity-35 mix-blend-luminosity"
       />
       <div className="absolute inset-0 bg-gradient-to-b from-surface-dark/90 via-primary/70 to-surface-dark/95" />

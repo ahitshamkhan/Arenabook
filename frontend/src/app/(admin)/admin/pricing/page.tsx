@@ -1,21 +1,28 @@
 import type { Metadata } from "next";
-import { Tag } from "lucide-react";
 
-import { PageHeader } from "@/components/layout/page-header";
-import { PlaceholderCard } from "@/components/layout/placeholder-card";
+import { FacilityList } from "@/components/admin/facility-list";
+import { Muted, PageHeader } from "@/components/layout/page-header";
 
 export const metadata: Metadata = { title: "Pricing" };
 
+// Renders only once the browser knows who is signed in (RequireAuth), so the
+// dev-time instant-navigation check doesn't apply.
+export const instant = false;
+
+// Sidebar shortcut: rates live in each facility's Pricing tab.
 export default function AdminPricingPage() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        title="Pricing"
-        description="Hourly rates and weekend pricing for each court."
+        eyebrow="Court pricing"
+        title={
+          <>
+            <Muted>Pricing</Muted> & Rates
+          </>
+        }
+        description="Pick a facility to set each court's normal and weekend rate."
       />
-      <PlaceholderCard icon={Tag} title="No pricing rules">
-        Base rates and weekend pricing arrive with the pricing feature.
-      </PlaceholderCard>
+      <FacilityList tab="pricing" />
     </div>
   );
 }

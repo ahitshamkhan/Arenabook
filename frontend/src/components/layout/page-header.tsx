@@ -3,7 +3,10 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 type PageHeaderProps = {
-  title: string;
+  /** String, or nodes for the two-tone style: <Muted>Facility</Muted> Courts. */
+  title: ReactNode;
+  /** Small uppercase line above the title. */
+  eyebrow?: ReactNode;
   description?: ReactNode;
   action?: ReactNode;
   className?: string;
@@ -12,6 +15,7 @@ type PageHeaderProps = {
 /** Bebas display title with optional description and right-aligned action. */
 export function PageHeader({
   title,
+  eyebrow,
   description,
   action,
   className,
@@ -23,8 +27,13 @@ export function PageHeader({
         className,
       )}
     >
-      <div className="max-w-2xl">
-        <h1 className="font-display text-5xl leading-none tracking-wide uppercase sm:text-6xl">
+      <div className="max-w-2xl min-w-0">
+        {eyebrow ? (
+          <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-bold tracking-[0.08em] text-primary uppercase">
+            {eyebrow}
+          </div>
+        ) : null}
+        <h1 className="font-display text-5xl leading-none tracking-wide break-words uppercase sm:text-6xl">
           {title}
         </h1>
         {description ? (
@@ -33,7 +42,12 @@ export function PageHeader({
           </p>
         ) : null}
       </div>
-      {action ? <div className="flex shrink-0 gap-3">{action}</div> : null}
+      {action ? <div className="flex shrink-0 flex-wrap gap-3">{action}</div> : null}
     </div>
   );
+}
+
+/** Grey first word(s) of a two-tone Bebas title. */
+export function Muted({ children }: { children: ReactNode }) {
+  return <span className="text-muted-foreground/60">{children}</span>;
 }

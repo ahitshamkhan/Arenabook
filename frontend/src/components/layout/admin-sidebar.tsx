@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { LogOut } from "lucide-react";
 
+import { AdminSidebarAccount } from "@/components/auth/account-controls";
 import { NavLink } from "@/components/layout/nav-link";
 import { adminNav } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -50,29 +50,7 @@ export function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void })
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 rounded-lg border border-sidebar-border bg-sidebar-accent p-2.5">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-foreground">
-            FA
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white">
-              Facility Admin
-            </p>
-            <p className="truncate text-xs text-sidebar-muted-foreground">
-              Signed-in user
-            </p>
-          </div>
-        </div>
-        <Link
-          href="/login"
-          onClick={onNavigate}
-          aria-label="Sign out"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full text-sidebar-muted-foreground transition-colors hover:bg-sidebar hover:text-white"
-        >
-          <LogOut className="size-4" aria-hidden />
-        </Link>
-      </div>
+      <AdminSidebarAccount onNavigate={onNavigate} />
     </div>
   );
 }

@@ -6,8 +6,8 @@ import { sports } from "@/lib/sports";
 
 /**
  * Search widget. A plain GET form to /facilities (via next/form, so it
- * navigates client-side without any custom JS). The results page reads
- * ?sport= in feature 7.
+ * navigates client-side without any custom JS). /facilities reads ?sport=
+ * and opens pre-filtered.
  */
 export function SearchPanel() {
   return (
@@ -38,7 +38,7 @@ export function SearchPanel() {
           </div>
         </div>
 
-        <label className="relative flex flex-1 items-center gap-3 rounded-lg bg-background px-4 py-2.5 focus-within:ring-3 focus-within:ring-ring/30">
+        <label className="relative flex flex-1 items-center gap-3 rounded-lg bg-background px-4 py-2.5 focus-within:ring-3 focus-within:ring-ring">
           <Trophy className="size-4 shrink-0 text-primary" aria-hidden />
           <span className="flex-1">
             <span className="block text-xs font-bold tracking-wider text-muted-foreground uppercase">
@@ -51,7 +51,7 @@ export function SearchPanel() {
             >
               <option value="">All Sports</option>
               {sports.map((sport) => (
-                <option key={sport.slug} value={sport.slug}>
+                <option key={sport.slug} value={sport.code}>
                   {sport.name}
                 </option>
               ))}

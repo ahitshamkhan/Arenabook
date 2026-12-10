@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
+
 import { FeaturedFacilities } from "@/components/home/featured-facilities";
 import { Hero } from "@/components/home/hero";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { SearchPanel } from "@/components/home/search-panel";
 import { SportCategories } from "@/components/home/sport-categories";
+
+export const metadata: Metadata = { title: { absolute: "ArenaBook | Book indoor courts in Islamabad" } };
 
 // Converted from frontend/design/premium-sports-editorial-homepage.
 export default function HomePage() {

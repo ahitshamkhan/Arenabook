@@ -1,21 +1,33 @@
 import type { Metadata } from "next";
-import { CalendarDays } from "lucide-react";
+import { Suspense } from "react";
 
-import { PageHeader } from "@/components/layout/page-header";
-import { PlaceholderCard } from "@/components/layout/placeholder-card";
+import { AdminBookings } from "@/components/admin/bookings-list";
+import { Muted, PageHeader } from "@/components/layout/page-header";
+import { LoadingState } from "@/components/states";
 
 export const metadata: Metadata = { title: "Bookings" };
 
+// Renders only once the browser knows who is signed in (RequireAuth), so the
+// dev-time instant-navigation check doesn't apply.
+export const instant = false;
+
+// UC-BKG-002 to 005, 007 and 008, from design/bookings-and-requests. The list
+// reads its tab and filters from the URL, so it sits inside Suspense.
 export default function AdminBookingsPage() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        title="Bookings"
-        description="Approve or reject requests and track today's sessions."
+        eyebrow="Booking desk"
+        title={
+          <>
+            <Muted>Bookings</Muted> &amp; requests
+          </>
+        }
+        description="Answer requests before their hold ends, then close sessions after they're played."
       />
-      <PlaceholderCard icon={CalendarDays} title="No booking requests">
-        The approval queue and booking roster arrive with the booking lifecycle feature.
-      </PlaceholderCard>
+      <Suspense fallback={<LoadingState label="Loading bookings…" />}>
+        <AdminBookings />
+      </Suspense>
     </div>
   );
 }

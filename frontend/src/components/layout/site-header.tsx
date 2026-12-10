@@ -1,10 +1,9 @@
-import Link from "next/link";
+import { Suspense } from "react";
 
-import { buttonVariants } from "@/components/ui/button";
+import { HeaderAccount } from "@/components/auth/account-controls";
 import { Logo } from "@/components/layout/logo";
 import { MobileNav } from "@/components/layout/mobile-nav";
-import { NavLink } from "@/components/layout/nav-link";
-import { siteNav } from "@/lib/navigation";
+import { SiteNavLinks } from "@/components/layout/site-nav";
 
 /**
  * Floating pill header from design/premium-sports-editorial-homepage and
@@ -17,30 +16,17 @@ export function SiteHeader() {
         <Logo />
 
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-          {siteNav.map((item) => (
-            <NavLink
-              key={item.href}
-              href={item.href}
-              exact={item.exact}
-              className="rounded-full px-4 py-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase transition-colors hover:bg-muted hover:text-foreground"
-              activeClassName="bg-foreground text-background hover:bg-foreground hover:text-background"
-            >
-              {item.label}
-            </NavLink>
-          ))}
+          {/* usePathname suspends while prerendering /facilities/[id]; show plain links until then. */}
+          <Suspense fallback={<SiteNavLinks highlight={false} />}>
+            <SiteNavLinks />
+          </Suspense>
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link
-            href="/login"
-            className={buttonVariants({
-              variant: "dark",
-              className: "hidden text-xs tracking-wider uppercase sm:inline-flex",
-            })}
-          >
-            Login / Sign Up
-          </Link>
-          <MobileNav />
+          <HeaderAccount />
+          <Suspense fallback={<span aria-hidden className="size-10 md:hidden" />}>
+            <MobileNav />
+          </Suspense>
         </div>
       </div>
     </header>
