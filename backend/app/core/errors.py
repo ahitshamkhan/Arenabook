@@ -57,20 +57,26 @@ async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
 async def validation_error_handler(
     request: Request, exc: RequestValidationError
 ) -> JSONResponse:
+    # Never return "input" or "ctx": they repeat what was sent, passwords included.
+    errors = [
+        {"loc": error["loc"], "msg": error["msg"], "type": error["type"]}
+        for error in exc.errors()
+    ]
     return error_response(
         status.HTTP_422_UNPROCESSABLE_CONTENT,
         "VALIDATION_ERROR",
         "Request validation failed.",
-        {"errors": exc.errors()},
+        {"errors": errors},
     )
 
 
 async def http_error_handler(
     request: Request, exc: StarletteHTTPException
 ) -> JSONResponse:
+    is_not_found = exc.status_code == status.HTTP_404_NOT_FOUND
     return error_response(
         exc.status_code,
-        "HTTP_ERROR",
+        "NOT_FOUND" if is_not_found else "HTTP_ERROR",
         exc.detail,
         details={},
         headers=getattr(exc, "headers", None),

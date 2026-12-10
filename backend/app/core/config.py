@@ -13,6 +13,12 @@ class Settings(BaseSettings):
     # Only the test suite needs this, so the app must start without it.
     test_database_url: str | None = None
     cors_origins: list[str] = ["http://localhost:3000"]
+    # Set APP_ENV=production on a real deployment, so cookies need HTTPS.
+    app_env: str = "development"
+
+    @property
+    def cookie_secure(self) -> bool:
+        return self.app_env != "development"
 
 
 settings = Settings()
