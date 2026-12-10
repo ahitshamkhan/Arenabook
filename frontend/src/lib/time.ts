@@ -71,6 +71,27 @@ export function todayLocal(now: Date = new Date()): LocalDate {
   return toLocalParts(now).date;
 }
 
+/** UTC instant -> facility-local "HH:MM". */
+export function formatLocalTime(instant: Date | string): TimeOfDay {
+  return formatTimeOfDay(toLocalParts(instant).minutes);
+}
+
+/** "2026-12-11" -> "Fri, 11 Dec 2026". The date is already local, so it is formatted as-is. */
+export function formatLocalDate(
+  date: LocalDate,
+  options: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short", year: "numeric" },
+): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
+}
+
+/** Strict UTC instant from a URL ("2026-12-12T13:00:00Z"), or null. */
+export function parseUtcInstant(value: string | null | undefined): Date | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(value)) return null;
+  const instant = new Date(value);
+  return Number.isNaN(instant.getTime()) ? null : instant;
+}
+
 /** ISO 8601 UTC without milliseconds, e.g. "2026-12-12T13:00:00Z". */
 export function toIsoUtc(instant: Date): string {
   return instant.toISOString().replace(/\.\d{3}Z$/, "Z");

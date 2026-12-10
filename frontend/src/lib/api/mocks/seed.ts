@@ -54,7 +54,7 @@ export function createSeed(now: Date): MockState {
   const users: MockUser[] = [
     {
       id: ADMIN_ID,
-      full_name: "Facility Admin",
+      full_name: "Usman Tariq",
       email: DEMO_ACCOUNTS.admin.email,
       phone: "+923001112233",
       role: "ADMIN",
@@ -191,7 +191,7 @@ export function createSeed(now: Date): MockState {
   ];
 
   return {
-    version: 1,
+    version: 2,
     users,
     facilities: [smashzone, nets],
     court_schedules,

@@ -52,7 +52,8 @@ export type MockState = {
   login_failures: Record<string, number[]>;
 };
 
-export const STATE_VERSION = 1;
+/** Bump when the seed or shape changes: older saved data is replaced by the new seed. */
+export const STATE_VERSION = 2;
 const STORAGE_KEY = "arenabook.mock-db";
 
 // Fallback store when localStorage is unavailable (server render, private mode).

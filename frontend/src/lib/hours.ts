@@ -1,7 +1,7 @@
 /** Weekly opening-hours helpers (pure). Days: 0 = Monday ... 6 = Sunday. */
 import { ApiError } from "@/lib/api/errors";
-import type { DayOfWeek, HoursDay } from "@/lib/api/models";
-import { parseTimeOfDay } from "@/lib/time";
+import type { DayOfWeek, HoursDay, LocalDate } from "@/lib/api/models";
+import { addDays, dayOfWeekOf, parseTimeOfDay, toLocalParts } from "@/lib/time";
 
 export const DAYS: DayOfWeek[] = [0, 1, 2, 3, 4, 5, 6];
 export const DEFAULT_OPEN = "09:00";
@@ -94,4 +94,17 @@ export function dayErrorsFrom(err: unknown, facilityHours?: HoursDay[]): DayErro
     }
   }
   return errors;
+}
+
+/**
+ * The date whose slot grid holds this session. Availability lists slots under
+ * the day the opening period starts, so Saturday 00:30 belongs to Friday when
+ * Friday closes after that.
+ */
+export function openingDateOf(hours: HoursDay[], start: Date | string): LocalDate {
+  const { date, minutes } = toLocalParts(start);
+  const previous = addDays(date, -1);
+  const day = normalizeWeek(hours)[dayOfWeekOf(previous)];
+  const close = parseTimeOfDay(day.closes_at);
+  return runsPastMidnight(day) && close !== null && minutes < close ? previous : date;
 }
