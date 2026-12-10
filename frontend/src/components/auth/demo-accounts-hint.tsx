@@ -1,6 +1,6 @@
 import { FlaskConical } from "lucide-react";
 
-import { USE_MOCKS } from "@/lib/api/config";
+import { usesMock } from "@/lib/api/config";
 
 // Mirrors mocks/seed.ts DEMO_ACCOUNTS. Kept as literals so this component
 // doesn't pull the mock backend into the page bundle.
@@ -12,7 +12,7 @@ const ACCOUNTS = [
 
 /** Mock mode only: the seeded demo accounts, shown under the sign-in form. */
 export function DemoAccountsHint() {
-  if (!USE_MOCKS) return null;
+  if (!usesMock("auth")) return null;
   return (
     <aside
       aria-label="Demo accounts"

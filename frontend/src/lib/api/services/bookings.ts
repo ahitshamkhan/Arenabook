@@ -1,10 +1,11 @@
 /** Customer bookings: Features 10, 11 (withdraw) and 12 (dashboard). Login required. */
 import { get, post } from "../client";
-import { USE_MOCKS } from "../config";
+import { usesMock } from "../config";
 import type { Booking, CreateBookingInput, MyBookingsQuery } from "../models";
 import type { Paginated } from "../types";
 
 const mock = () => import("../mocks/bookings");
+const USE_MOCKS = usesMock("bookings");
 
 /**
  * 201 Booking (PENDING). 409 SLOT_TAKEN, OVERLAPS_OWN_BOOKING, or
