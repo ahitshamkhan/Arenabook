@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
 
     database_url: str
+    # Only the test suite needs this, so the app must start without it.
+    test_database_url: str | None = None
     cors_origins: list[str] = ["http://localhost:3000"]
 
 
