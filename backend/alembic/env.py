@@ -8,6 +8,9 @@ from alembic import context
 from app.core.config import settings
 from app.core.db import Base
 
+# Importing a models module registers its tables on Base.metadata. Add one line per module.
+import app.modules.accounts.models  # noqa: F401
+
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
