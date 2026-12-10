@@ -1,10 +1,11 @@
 /** ADMIN booking decisions: Features 10 (approve/reject) and 11 (complete/no-show). */
 import { get, post } from "../client";
-import { USE_MOCKS } from "../config";
+import { usesMock } from "../config";
 import type { AdminBooking, AdminBookingsQuery } from "../models";
 import type { Paginated } from "../types";
 
 const mock = () => import("../mocks/admin-bookings");
+const USE_MOCKS = usesMock("admin-bookings");
 const path = (bookingId: string, action: string) =>
   `/admin/bookings/${encodeURIComponent(bookingId)}/${action}`;
 

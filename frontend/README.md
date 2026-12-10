@@ -32,6 +32,42 @@ backend (`src/lib/api/mocks/`), depending on one variable:
 
 Both values are read at build time, so restart `npm run dev` after changing them.
 
+### Mixed mode: some areas real, the rest mocked
+
+While the backend is only partly built, keep `NEXT_PUBLIC_USE_MOCKS=true` and
+list the finished areas in `NEXT_PUBLIC_REAL_API` (comma-separated). Listed
+areas call the real API; everything else stays on the mock.
+
+| Area | Service file | Features |
+| --- | --- | --- |
+| `auth` | `services/auth.ts` | 1, profile (12) |
+| `facilities` | `services/facilities.ts` | 7 (explore, facility page) |
+| `admin-facilities` | `services/admin-facilities.ts` | 3-6 |
+| `availability` | `services/availability.ts` | 8 (slots, quote) |
+| `bookings` | `services/bookings.ts` | 10-12 (player side) |
+| `admin-bookings` | `services/admin-bookings.ts` | 10-11 (admin side) |
+
+```
+NEXT_PUBLIC_USE_MOCKS=true
+NEXT_PUBLIC_REAL_API=auth
+```
+
+With `auth` real, every login, `/auth/me` and profile save copies the real user
+into the mock database and makes them its signed-in user, so mock bookings and
+admin screens belong to the real account. A seeded account with the same email
+(`admin@arenabook.pk`, `player@arenabook.pk`, `player2@arenabook.pk`) is taken
+over with its facilities and bookings, so seed those emails on the backend to
+keep the demo data. Logout or a 401 from `/auth/me` signs the mock side out too.
+The demo-accounts hint and **Verify now (demo)** link hide, because the real
+backend owns those accounts and tokens.
+
+**Switch data areas together.** Facilities, courts, slots and bookings refer to
+each other by id, so a mocked area can't see records that live in the real
+database. `auth` alone is safe. Make `facilities`, `admin-facilities`,
+`availability`, `bookings` and `admin-bookings` real at the same time, or
+expect "not found" errors where a mocked area looks up a real id (for example,
+booking a real court through the mocked bookings service).
+
 ### Mock mode
 
 - Runs entirely in the browser. Data lives in `localStorage` (key
