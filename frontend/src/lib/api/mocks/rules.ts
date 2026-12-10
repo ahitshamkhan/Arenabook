@@ -127,12 +127,13 @@ export function fitsOpenHours(hours: HoursDay[], start: Date, end: Date): boolea
 
 // ---------------------------------------------------------------- bookings
 
-/** PENDING past its hold becomes EXPIRED. Runs before every mock request. */
+/** BR-BKG-02: PENDING past its hold reads as EXPIRED. Runs before every mock request. */
 export function sweepExpiredHolds(state: MockState, now: Date): void {
   for (const b of state.bookings) {
     if (b.status === "PENDING" && b.hold_expires_at && new Date(b.hold_expires_at) <= now) {
       b.status = "EXPIRED";
-      b.updated_at = toIsoUtc(now);
+      // It expired when the hold ran out, not when someone next looked.
+      b.updated_at = b.hold_expires_at;
     }
   }
 }

@@ -7,14 +7,14 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2 } from "lucide-react";
 
 import { useAuth } from "@/components/auth/auth-provider";
+import { PriceBreakdown } from "@/components/booking/price-breakdown";
 import { Button } from "@/components/ui/button";
 import { ApiError, getErrorMessage } from "@/lib/api/errors";
 import { SPORT_LABELS } from "@/lib/api/labels";
-import type { Court, Facility, Quote } from "@/lib/api/models";
+import type { Court, Facility } from "@/lib/api/models";
 import { getQuote } from "@/lib/api/services/availability";
 import { bookHref, endOf, reviewHref, type Selection } from "@/lib/booking-url";
 import { useResource } from "@/lib/hooks/use-resource";
-import { formatMoney } from "@/lib/money";
 import { formatLocalDate, formatLocalTime, toLocalParts } from "@/lib/time";
 
 type Props = {
@@ -139,7 +139,7 @@ function LiveQuote({ facility, court, selection, start, onUnavailable }: Props &
   }
   return (
     <>
-      <PriceBreakdown quote={state.data} />
+      <PriceBreakdown price={state.data} />
       <ContinueButton disabled={status === "loading"} onClick={next} />
       <p className="mt-3 text-center text-xs text-sidebar-muted-foreground">
         {status === "authenticated"
@@ -147,35 +147,5 @@ function LiveQuote({ facility, court, selection, start, onUnavailable }: Props &
           : "You'll sign in first. Your slot choice is kept."}
       </p>
     </>
-  );
-}
-
-function PriceBreakdown({ quote }: { quote: Quote }) {
-  const weekend = quote.price_lines.some((l) => l.label === "Weekend rate");
-  return (
-    <div className="mt-6 text-sm" aria-live="polite">
-      <ul className="flex flex-col gap-3">
-        {quote.price_lines.map((line) => (
-          <li key={line.label} className="flex items-baseline justify-between gap-4">
-            <span>
-              <span className="font-semibold">{line.label}</span>
-              <span className="block text-xs text-sidebar-muted-foreground">
-                {line.hours} hr × {formatMoney(line.rate)}
-              </span>
-            </span>
-            <span className="font-semibold whitespace-nowrap">{formatMoney(line.amount)}</span>
-          </li>
-        ))}
-      </ul>
-      {weekend ? (
-        <p className="mt-4 rounded-xl bg-accent/10 px-4 py-3 text-xs text-accent">
-          The weekend rate applies from Saturday 00:00 to Monday 00:00, Islamabad time.
-        </p>
-      ) : null}
-      <p className="mt-5 flex items-center justify-between gap-4 rounded-2xl bg-black/40 px-5 py-4">
-        <span className="text-xs font-bold tracking-[0.08em] text-accent uppercase">Total</span>
-        <span className="font-display text-4xl leading-none tracking-wide text-accent">{formatMoney(quote.total)}</span>
-      </p>
-    </div>
   );
 }

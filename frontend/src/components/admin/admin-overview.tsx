@@ -107,7 +107,7 @@ export function AdminOverview() {
               value={state.data.pending}
               unit="awaiting approval"
               dark
-              href="/admin/bookings"
+              href="/admin/bookings?tab=pending"
             />
           </ul>
 
@@ -140,7 +140,7 @@ export function AdminOverview() {
           <QuickLink href="/admin/facilities" icon={Building2} title="Manage facilities" text="Details, courts and publishing." />
           <QuickLink href="/admin/schedule" icon={CalendarClock} title="Opening hours" text="Facility hours and court schedules." />
           <QuickLink href="/admin/pricing" icon={Tag} title="Court pricing" text="Normal and weekend rates." />
-          <QuickLink href="/admin/bookings" icon={Timer} title="Booking requests" text="Approve or reject requests." />
+          <QuickLink href="/admin/bookings?tab=pending" icon={Timer} title="Booking requests" text="Approve or reject requests." />
         </ul>
       </section>
     </div>

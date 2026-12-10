@@ -13,8 +13,8 @@ export default function BookingsPage() {
         title="My Bookings"
         description="Track your booking requests, confirmations and past games."
       />
-      <PlaceholderCard icon={CalendarDays} title="No bookings yet">
-        Booking requests you make will be listed here.
+      <PlaceholderCard icon={CalendarDays} title="Your bookings list is on its way">
+        For now, open a booking from the link you get after sending a request.
       </PlaceholderCard>
     </div>
   );

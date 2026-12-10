@@ -1,5 +1,5 @@
 /** Human labels for contract enums (pure, no fetching). */
-import type { DayOfWeek, FacilityStatus, PublishRequirement, SportCode } from "./models";
+import type { BookingStatus, DayOfWeek, FacilityStatus, PublishRequirement, SportCode } from "./models";
 
 export const SPORT_LABELS: Record<SportCode, string> = {
   CRICKET: "Indoor Cricket",
@@ -12,6 +12,17 @@ export const FACILITY_STATUS_LABELS: Record<FacilityStatus, string> = {
   DRAFT: "Draft",
   PUBLISHED: "Published",
   UNPUBLISHED: "Unpublished",
+};
+
+export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
+  PENDING: "Pending",
+  CONFIRMED: "Confirmed",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+  EXPIRED: "Expired",
+  COMPLETED: "Completed",
+  NO_SHOW: "No-show",
+  CANCELLED: "Cancelled",
 };
 
 /** 0 = Monday ... 6 = Sunday. */

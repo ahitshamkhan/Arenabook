@@ -85,6 +85,16 @@ export function formatLocalDate(
   return new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
+/** Session in facility time: "Fri, 11 Dec 2026, 23:30 – 01:00". The date is the start date. */
+export function formatSession(start: string, end: string): string {
+  return `${formatLocalDate(toLocalParts(start).date)}, ${formatLocalTime(start)} – ${formatLocalTime(end)}`;
+}
+
+/** UTC instant -> "10 Dec, 14:45" in facility time. */
+export function formatLocalDateTime(instant: string): string {
+  return `${formatLocalDate(toLocalParts(instant).date, { day: "numeric", month: "short" })}, ${formatLocalTime(instant)}`;
+}
+
 /** Strict UTC instant from a URL ("2026-12-12T13:00:00Z"), or null. */
 export function parseUtcInstant(value: string | null | undefined): Date | null {
   if (!value || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(value)) return null;

@@ -8,6 +8,16 @@ export async function resetDemoData(): Promise<void> {
   if (USE_MOCKS) (await mock()).resetDemoData();
 }
 
+/** Raises a court's rates so an open review page gets PRICE_CHANGED. */
+export async function simulatePriceChange(courtId: string | null) {
+  return USE_MOCKS ? (await mock()).simulatePriceChange(courtId) : null;
+}
+
+/** Ends every live hold; returns how many. */
+export async function expirePendingHolds(): Promise<number> {
+  return USE_MOCKS ? (await mock()).expirePendingHolds() : 0;
+}
+
 /** Current verification token for an email, so the demo can skip the inbox. */
 export async function getDemoVerificationToken(email: string): Promise<string | null> {
   return USE_MOCKS ? (await mock()).getDemoVerificationToken(email) : null;

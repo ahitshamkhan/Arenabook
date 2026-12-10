@@ -6,9 +6,10 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { FormEvent } from "react";
-import { ArrowLeft, ArrowRight, MapPin, Search, SearchX } from "lucide-react";
+import { MapPin, Search, SearchX } from "lucide-react";
 
 import { FacilityCard, FacilityCardSkeletons } from "@/components/facilities/facility-card";
+import { Pagination } from "@/components/layout/pagination";
 import { EmptyState, ErrorState } from "@/components/states";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/api/errors";
@@ -185,44 +186,13 @@ function Results({ filters }: { filters: Filters }) {
           </li>
         ))}
       </ul>
-      <Pagination filters={filters} total={total} shown={items.length} />
+      <Pagination
+        page={filters.page}
+        pageSize={PAGE_SIZE}
+        total={total}
+        shown={items.length}
+        hrefFor={(page) => exploreHref({ ...filters, page })}
+      />
     </section>
-  );
-}
-
-function Pagination({ filters, total, shown }: { filters: Filters; total: number; shown: number }) {
-  const pages = Math.ceil(total / PAGE_SIZE);
-  if (pages <= 1) return null;
-  const first = (filters.page - 1) * PAGE_SIZE + 1;
-  const step = (page: number, label: React.ReactNode) =>
-    page < 1 || page > pages ? (
-      <span aria-disabled className={cn(buttonVariants({ variant: "ghost" }), "h-11 opacity-40")}>
-        {label}
-      </span>
-    ) : (
-      <Link href={exploreHref({ ...filters, page })} className={cn(buttonVariants({ variant: "ghost" }), "h-11")}>
-        {label}
-      </Link>
-    );
-  return (
-    <nav
-      aria-label="Pagination"
-      className="flex flex-col items-center justify-between gap-3 rounded-3xl border bg-card px-6 py-3 text-sm sm:flex-row sm:rounded-full"
-    >
-      <p className="text-muted-foreground">
-        Showing{" "}
-        <span className="font-semibold text-foreground">
-          {first} to {first + shown - 1}
-        </span>{" "}
-        of {total}
-      </p>
-      <div className="flex items-center gap-1">
-        {step(filters.page - 1, <><ArrowLeft aria-hidden /> Previous</>)}
-        <span aria-current="page" className="px-2 font-semibold">
-          {filters.page} / {pages}
-        </span>
-        {step(filters.page + 1, <>Next <ArrowRight aria-hidden /></>)}
-      </div>
-    </nav>
   );
 }
