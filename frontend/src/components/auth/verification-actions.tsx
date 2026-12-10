@@ -8,7 +8,7 @@ import { useState } from "react";
 import { FlaskConical, Loader2, MailCheck, RotateCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { USE_MOCKS } from "@/lib/api/config";
+import { usesMock } from "@/lib/api/config";
 import { getErrorMessage } from "@/lib/api/errors";
 import { resendVerification } from "@/lib/api/services/auth";
 import { getDemoVerificationToken } from "@/lib/api/services/demo";
@@ -87,7 +87,7 @@ export function ResendVerificationButton({
 export function DemoVerifyLink({ email }: { email: string }) {
   const router = useRouter();
   const [missing, setMissing] = useState(false);
-  if (!USE_MOCKS) return null;
+  if (!usesMock("auth")) return null;
 
   async function open() {
     const token = await getDemoVerificationToken(email);

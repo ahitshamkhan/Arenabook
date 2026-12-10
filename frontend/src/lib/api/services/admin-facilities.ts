@@ -1,6 +1,6 @@
 /** ADMIN: Features 3-6 (facilities, courts, hours, pricing, publishing). */
 import { get, patch, post, put } from "../client";
-import { USE_MOCKS } from "../config";
+import { usesMock } from "../config";
 import type {
   Court,
   CourtInput,
@@ -14,6 +14,7 @@ import type {
 import type { Paginated } from "../types";
 
 const mock = () => import("../mocks/admin-facilities");
+const USE_MOCKS = usesMock("admin-facilities");
 const id = encodeURIComponent;
 
 /** Facilities this admin manages. */

@@ -1,10 +1,11 @@
 /** Public: GET /sports (Feature 3) and discovery (Feature 7, PUBLISHED only). */
 import { get } from "../client";
-import { USE_MOCKS } from "../config";
+import { usesMock } from "../config";
 import type { Facility, FacilityCard, FacilitySearch, Sport } from "../models";
 import type { Paginated } from "../types";
 
 const mock = () => import("../mocks/facilities");
+const USE_MOCKS = usesMock("facilities");
 
 export async function listSports(): Promise<Sport[]> {
   return USE_MOCKS ? (await mock()).listSports() : get<Sport[]>("/sports");

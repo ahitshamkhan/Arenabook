@@ -1,9 +1,10 @@
 /** Feature 8: availability and price quotes. */
 import { get, post } from "../client";
-import { USE_MOCKS } from "../config";
+import { usesMock } from "../config";
 import type { Availability, DurationMinutes, LocalDate, Quote, QuoteInput } from "../models";
 
 const mock = () => import("../mocks/availability");
+const USE_MOCKS = usesMock("availability");
 
 /** Slots start on the hour and half hour. */
 export async function getAvailability(
