@@ -1,13 +1,5 @@
-import Link from "next/link";
-
 import { Logo } from "@/components/layout/logo";
-
-const footerLinks = [
-  { label: "Explore Facilities", href: "/facilities" },
-  { label: "How It Works", href: "/#how-it-works" },
-  { label: "My Bookings", href: "/bookings" },
-  { label: "Login", href: "/login" },
-];
+import { FooterNavLinks } from "@/components/layout/site-nav";
 
 /** Dark footer band with the "LET'S PLAY." watermark (all public designs). */
 export function SiteFooter() {
@@ -35,15 +27,7 @@ export function SiteFooter() {
             aria-label="Footer"
             className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold tracking-wider text-white/70 uppercase"
           >
-            {footerLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="transition-colors hover:text-brand-emerald"
-              >
-                {link.label}
-              </Link>
-            ))}
+            <FooterNavLinks />
           </nav>
         </div>
 

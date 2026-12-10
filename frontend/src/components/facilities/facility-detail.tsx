@@ -5,6 +5,8 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Clock, MapPin, Phone } from "lucide-react";
 
+import { useAuth } from "@/components/auth/auth-provider";
+import { AdminBookingNote } from "@/components/booking/admin-booking-note";
 import { FacilityLoader } from "@/components/facilities/facility-loader";
 import { SportPhoto } from "@/components/facilities/sport-photo";
 import { EmptyState } from "@/components/states";
@@ -22,6 +24,8 @@ export function FacilityDetail() {
 }
 
 function Detail({ facility: f }: { facility: Facility }) {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-4">
@@ -44,10 +48,11 @@ function Detail({ facility: f }: { facility: Facility }) {
             <EmptyState title="No courts available" description="This venue has no bookable courts right now." />
           ) : (
             <>
+              {isAdmin ? <AdminBookingNote className="mb-5" /> : null}
               <ul className="grid gap-5 sm:grid-cols-2">
                 {f.courts.map((court) => (
                   <li key={court.id}>
-                    <CourtCard facilityId={f.id} court={court} />
+                    <CourtCard facilityId={f.id} court={court} canBook={!isAdmin} />
                   </li>
                 ))}
               </ul>
@@ -122,7 +127,7 @@ function Hero({ facility: f }: { facility: Facility }) {
   );
 }
 
-function CourtCard({ facilityId, court }: { facilityId: string; court: Court }) {
+function CourtCard({ facilityId, court, canBook }: { facilityId: string; court: Court; canBook: boolean }) {
   const priced = court.normal_rate && court.weekend_rate;
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm">
@@ -136,7 +141,7 @@ function CourtCard({ facilityId, court }: { facilityId: string; court: Court }) 
           <Rate label="Normal" value={court.normal_rate ? formatMoney(court.normal_rate) : null} />
           <Rate label="Weekend" value={court.weekend_rate ? formatMoney(court.weekend_rate) : null} />
         </dl>
-        {priced ? (
+        {!canBook ? null : priced ? (
           <Link
             href={bookHref(facilityId, { court: court.id })}
             aria-label={`Book a court: ${court.name}`}

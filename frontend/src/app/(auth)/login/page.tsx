@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LoginForm } from "@/components/auth/login-form";
+import { FreshOnReturn } from "@/components/layout/fresh-on-return";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -21,7 +22,9 @@ export default function LoginPage() {
         </p>
       </div>
 
-      <LoginForm />
+      <FreshOnReturn>
+        <LoginForm />
+      </FreshOnReturn>
 
       <p className="mt-8 text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{" "}

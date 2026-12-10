@@ -16,7 +16,8 @@ export function SportPhoto({
 }) {
   const src = sportImage(sports);
   return src ? (
-    <Image src={src} alt="" fill sizes={sizes} className={cn("object-cover", className)} />
+    // Eager: these sit near the top of their pages, and the app only has three of them.
+    <Image src={src} alt="" fill loading="eager" sizes={sizes} className={cn("object-cover", className)} />
   ) : (
     <div
       aria-hidden

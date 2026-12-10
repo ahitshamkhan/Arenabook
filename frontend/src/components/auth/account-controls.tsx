@@ -6,10 +6,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Loader2, LogOut } from "lucide-react";
+import { ChevronDown, LayoutGrid, Loader2, LogOut, UserRound } from "lucide-react";
+import { toast } from "sonner";
 
-import { homePathFor, useAuth } from "@/components/auth/auth-provider";
+import { useAuth } from "@/components/auth/auth-provider";
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type { User } from "@/lib/api/models";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +30,7 @@ export function initials(user: Pick<User, "full_name">): string {
 }
 
 /** POST /auth/logout, then go to /. On failure the user stays signed in and can retry. */
-export function useLogout(onDone?: () => void) {
+export function useLogout(onDone?: () => void, onError?: () => void) {
   const { logout } = useAuth();
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -38,6 +45,7 @@ export function useLogout(onDone?: () => void) {
       router.replace("/");
     } catch {
       setFailed(true);
+      onError?.();
     } finally {
       setPending(false);
     }
@@ -75,7 +83,7 @@ export function LogoutButton({ variant = "dark", className, iconOnly, onDone }: 
   );
 }
 
-/** Desktop header (sm and up): Login / Sign Up, or the user's name and Log out. */
+/** Desktop header (sm and up): Login / Sign Up, or the account menu. */
 export function HeaderAccount() {
   const { status, user } = useAuth();
 
@@ -102,19 +110,47 @@ export function HeaderAccount() {
     );
   }
 
+  return <AccountMenu user={user} />;
+}
+
+function AccountMenu({ user }: { user: User }) {
+  const { logout, pending } = useLogout(undefined, () =>
+    toast.error("Couldn't log out", { description: "Check your connection and try again." }),
+  );
+  const item = "min-h-11 gap-2.5 rounded-lg px-3 text-sm font-semibold";
   return (
-    <div className="hidden items-center gap-1.5 sm:flex">
-      <Link
-        href={homePathFor(user)}
-        className="flex max-w-48 items-center gap-2 rounded-full py-1 pr-3 pl-1 text-sm font-semibold transition-colors hover:bg-muted"
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={`Account menu for ${user.full_name}`}
+        className="hidden h-11 max-w-56 items-center gap-2 rounded-full pr-3 pl-1.5 text-sm font-semibold transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring sm:flex"
       >
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
           {initials(user)}
         </span>
         <span className="truncate">{firstName(user)}</span>
-      </Link>
-      <LogoutButton className="text-xs tracking-wider uppercase" />
-    </div>
+        {pending ? (
+          <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
+        ) : (
+          <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        )}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" sideOffset={10} className="w-56 rounded-2xl p-1.5">
+        {user.role === "ADMIN" ? (
+          <DropdownMenuItem className={item} render={<Link href="/admin" />}>
+            <LayoutGrid aria-hidden />
+            Admin area
+          </DropdownMenuItem>
+        ) : null}
+        <DropdownMenuItem className={item} render={<Link href="/profile" />}>
+          <UserRound aria-hidden />
+          Profile
+        </DropdownMenuItem>
+        <DropdownMenuItem className={item} onClick={() => void logout()} disabled={pending}>
+          <LogOut aria-hidden />
+          Log out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -141,7 +177,8 @@ export function MobileAccount({ onNavigate }: { onNavigate: () => void }) {
   return (
     <div className="space-y-3">
       <Link
-        href={homePathFor(user)}
+        href="/profile"
+        aria-label={`Profile: ${user.full_name}`}
         onClick={onNavigate}
         className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-muted"
       >
@@ -158,23 +195,28 @@ export function MobileAccount({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-/** Admin top bar: avatar, name (sm and up) and Log out. */
+/** Admin top bar: name and avatar (linking to the profile) and Log out. */
 export function AdminTopbarAccount() {
   const { user } = useAuth();
   if (!user) return null;
   return (
     <div className="flex items-center gap-2">
-      <span className="hidden text-right sm:block">
-        <span className="block max-w-48 truncate text-sm font-semibold">{user.full_name}</span>
-        <span className="block max-w-48 truncate text-xs text-muted-foreground">{user.email}</span>
-      </span>
-      <span
-        role="img"
-        aria-label={`Signed in as ${user.full_name}`}
-        className="flex size-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
+      <Link
+        href="/profile"
+        aria-label={`Profile: ${user.full_name}`}
+        className="flex items-center gap-2 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring"
       >
-        {initials(user)}
-      </span>
+        <span className="hidden text-right sm:block">
+          <span className="block max-w-48 truncate text-sm font-semibold">{user.full_name}</span>
+          <span className="block max-w-48 truncate text-xs text-muted-foreground">{user.email}</span>
+        </span>
+        <span
+          aria-hidden
+          className="flex size-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
+        >
+          {initials(user)}
+        </span>
+      </Link>
       <LogoutButton variant="outline" className="text-xs tracking-wider uppercase" />
     </div>
   );

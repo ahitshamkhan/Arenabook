@@ -37,7 +37,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
           <DemoModeBadge />
           <Toaster position="top-center" closeButton />
-
         </AuthProvider>
       </body>
     </html>

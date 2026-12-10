@@ -5,6 +5,10 @@ import { Muted, PageHeader } from "@/components/layout/page-header";
 
 export const metadata: Metadata = { title: "Schedule" };
 
+// Renders only once the browser knows who is signed in (RequireAuth), so the
+// dev-time instant-navigation check doesn't apply.
+export const instant = false;
+
 // Sidebar shortcut: opening hours live in each facility's Hours tab.
 export default function AdminSchedulePage() {
   return (

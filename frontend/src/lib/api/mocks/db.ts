@@ -18,6 +18,8 @@ export type MockUser = User & {
   password: string;
   /** Current email verification token; null once verified. Older tokens stop working. */
   verification_token: string | null;
+  /** The token stops working 24 hours after it was sent. */
+  verification_expires_at: string | null;
 };
 
 /** Facility with every court (active or not) and its owning admin. */
@@ -53,7 +55,7 @@ export type MockState = {
 };
 
 /** Bump when the seed or shape changes: older saved data is replaced by the new seed. */
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
 const STORAGE_KEY = "arenabook.mock-db";
 
 // Fallback store when localStorage is unavailable (server render, private mode).

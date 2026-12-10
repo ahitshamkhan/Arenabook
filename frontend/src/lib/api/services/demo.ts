@@ -13,6 +13,11 @@ export async function simulatePriceChange(courtId: string | null) {
   return USE_MOCKS ? (await mock()).simulatePriceChange(courtId) : null;
 }
 
+/** Moves confirmed sessions into the past; returns how many. */
+export async function finishConfirmedSessions(): Promise<number> {
+  return USE_MOCKS ? (await mock()).finishConfirmedSessions() : 0;
+}
+
 /** Ends every live hold; returns how many. */
 export async function expirePendingHolds(): Promise<number> {
   return USE_MOCKS ? (await mock()).expirePendingHolds() : 0;

@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
-import { LayoutGrid } from "lucide-react";
 
-import { PageHeader } from "@/components/layout/page-header";
-import { PlaceholderCard } from "@/components/layout/placeholder-card";
+import { RequireAuth } from "@/components/auth/require-auth";
+import { CustomerDashboard } from "@/components/booking/customer-dashboard";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
+// Renders only once the browser knows who is signed in (RequireAuth), so the
+// dev-time instant-navigation check doesn't apply.
+export const instant = false;
+
+// UC-PRF-003, from design/customer-dashboard, in the shared top-nav layout.
+// Players only: admins can't book, so they're pointed to the admin area.
 export default function DashboardPage() {
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader
-        title="Dashboard"
-        description="Your upcoming games and recent activity."
-      />
-      <PlaceholderCard icon={LayoutGrid} title="Nothing here yet">
-        Your upcoming bookings and activity will show up here.
-      </PlaceholderCard>
+    <div className="pb-16">
+      <RequireAuth role="USER">
+        <CustomerDashboard />
+      </RequireAuth>
     </div>
   );
 }

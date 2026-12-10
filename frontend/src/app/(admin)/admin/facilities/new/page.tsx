@@ -3,9 +3,14 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 import { NewFacility } from "@/components/admin/new-facility";
+import { FreshOnReturn } from "@/components/layout/fresh-on-return";
 import { Muted, PageHeader } from "@/components/layout/page-header";
 
 export const metadata: Metadata = { title: "New facility" };
+
+// Renders only once the browser knows who is signed in (RequireAuth), so the
+// dev-time instant-navigation check doesn't apply.
+export const instant = false;
 
 // UC-FAC-001: create a facility. It starts as DRAFT.
 export default function NewFacilityPage() {
@@ -27,7 +32,9 @@ export default function NewFacilityPage() {
         }
         description="Start with the basics. It's saved as a draft, so nothing is public until you publish."
       />
-      <NewFacility />
+      <FreshOnReturn>
+        <NewFacility />
+      </FreshOnReturn>
     </div>
   );
 }

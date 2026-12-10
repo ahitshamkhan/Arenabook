@@ -22,6 +22,7 @@ export function invalidState(b: MockBooking): never {
 export function createBooking(body: CreateBookingInput): Promise<Booking> {
   return handle((state, now) => {
     const user = requireUser(state);
+    if (user.role === "ADMIN") fail(403, "FORBIDDEN", "Admin accounts can't book courts.");
     const issues = new Issues();
     if (typeof body?.court_id !== "string" || !body.court_id) {
       issues.add(["court_id"], "Field required", "missing");

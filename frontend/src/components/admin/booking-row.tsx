@@ -81,10 +81,16 @@ export function BookingRow({ booking: b, actionable, onPatch, refresh }: Booking
     const err = await run(action, call, done);
     if (!err) return;
     setDialog(null);
-    toast.error(
-      hasCode(err, "GRACE_PERIOD_NOT_OVER") ? "Too early to mark a no-show" : "Couldn't update this booking",
-      { description: getErrorMessage(err) },
-    );
+    if (hasCode(err, "SESSION_NOT_ENDED", "GRACE_PERIOD_NOT_OVER")) {
+      const endAt = err.details.end_at;
+      const ends = typeof endAt === "string" ? ` It ends at ${formatLocalTime(endAt)} on ${formatLocalDate(toLocalParts(endAt).date)}.` : "";
+      toast.error(action === "complete" ? "This session hasn't ended yet" : "Too early to mark a no-show", {
+        description: getErrorMessage(err) + ends,
+      });
+      refresh(); // Our copy of the times was out of date.
+      return;
+    }
+    toast.error("Couldn't update this booking", { description: getErrorMessage(err) });
   }
 
   const name = b.user.full_name;
@@ -150,11 +156,23 @@ export function BookingRow({ booking: b, actionable, onPatch, refresh }: Booking
         ) : null}
         {actionable && b.status === "CONFIRMED" ? (
           <div className="grid grid-cols-2 gap-2 sm:flex">
-            <NoShowButton startAt={b.start_at} disabled={busy !== null} onClick={() => setDialog("no-show")} />
-            <Button className="h-11" onClick={() => setDialog("complete")} disabled={busy !== null}>
-              <CheckCheck aria-hidden />
-              Mark completed
-            </Button>
+            <TimedButton
+              allowedAt={toIsoUtc(new Date(new Date(b.start_at).getTime() + NO_SHOW_GRACE_MINUTES * 60_000))}
+              reason="Available 15 minutes after the start"
+              icon={UserX}
+              label="Mark no-show"
+              variant="outline"
+              disabled={busy !== null}
+              onClick={() => setDialog("no-show")}
+            />
+            <TimedButton
+              allowedAt={b.end_at}
+              reason="Available when the session ends"
+              icon={CheckCheck}
+              label="Mark completed"
+              disabled={busy !== null}
+              onClick={() => setDialog("complete")}
+            />
           </div>
         ) : null}
       </div>
@@ -170,7 +188,7 @@ export function BookingRow({ booking: b, actionable, onPatch, refresh }: Booking
         open={dialog === "complete"}
         busy={busy === "complete"}
         title="Mark as completed?"
-        description={`${name}, ${b.court.name}. The session ends at ${formatLocalTime(b.end_at)} on ${formatLocalDate(toLocalParts(b.end_at).date)}. You can't undo this.`}
+        description={`${name}, ${b.court.name}. The session ended at ${formatLocalTime(b.end_at)} on ${formatLocalDate(toLocalParts(b.end_at).date)}. You can't undo this.`}
         confirmLabel="Mark completed"
         onClose={() => setDialog(null)}
         onConfirm={() =>
@@ -191,41 +209,57 @@ export function BookingRow({ booking: b, actionable, onPatch, refresh }: Booking
   );
 }
 
-/** Disabled until 15 minutes after the start, and enables itself when that moment passes. */
-function NoShowButton({ startAt, disabled, onClick }: { startAt: string; disabled: boolean; onClick: () => void }) {
-  const allowedAt = toIsoUtc(new Date(new Date(startAt).getTime() + NO_SHOW_GRACE_MINUTES * 60_000));
+/** Disabled, with a tooltip saying why, until `allowedAt`. Enables itself when that moment passes. */
+function TimedButton({
+  allowedAt,
+  reason,
+  icon: Icon,
+  label,
+  variant,
+  disabled,
+  onClick,
+}: {
+  allowedAt: string;
+  /** Start of the tooltip; the exact time is added. */
+  reason: string;
+  icon: typeof UserX;
+  label: string;
+  variant?: "outline";
+  disabled: boolean;
+  onClick: () => void;
+}) {
   const { expired: allowed } = useCountdown(allowedAt);
-  const label = (
+  const content = (
     <>
-      <UserX aria-hidden />
-      Mark no-show
+      <Icon aria-hidden />
+      {label}
     </>
   );
   if (allowed) {
     return (
-      <Button variant="outline" className="h-11" onClick={onClick} disabled={disabled}>
-        {label}
+      <Button variant={variant} className="h-11" onClick={onClick} disabled={disabled}>
+        {content}
       </Button>
     );
   }
-  const reason = `Available 15 minutes after the start, from ${formatLocalTime(allowedAt)} on ${formatLocalDate(toLocalParts(allowedAt).date)}.`;
+  const text = `${reason}, from ${formatLocalTime(allowedAt)} on ${formatLocalDate(toLocalParts(allowedAt).date)}.`;
   return (
     <Tooltip>
       {/* aria-disabled, not disabled: a disabled button gets no hover or focus, so no tooltip. */}
       <TooltipTrigger
         render={
           <Button
-            variant="outline"
+            variant={variant}
             aria-disabled
             className="h-11 cursor-not-allowed opacity-50"
             // Touch screens have no hover: a tap explains it instead.
-            onClick={() => toast.info("Not available yet", { description: reason })}
+            onClick={() => toast.info("Not available yet", { description: text })}
           />
         }
       >
-        {label}
+        {content}
       </TooltipTrigger>
-      <TooltipContent>{reason}</TooltipContent>
+      <TooltipContent>{text}</TooltipContent>
     </Tooltip>
   );
 }

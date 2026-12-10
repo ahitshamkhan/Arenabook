@@ -36,6 +36,25 @@ export function simulatePriceChange(courtId: string | null) {
   return { name: court.name, normal_rate: court.normal_rate, weekend_rate: court.weekend_rate };
 }
 
+const DAY_MS = 24 * 60 * 60_000;
+
+/**
+ * Moves every confirmed session that hasn't ended back by whole days, so it
+ * ended recently at the same time of day and can be marked completed.
+ */
+export function finishConfirmedSessions(): number {
+  const state = loadState();
+  const now = Date.now();
+  const running = state.bookings.filter((b) => b.status === "CONFIRMED" && new Date(b.end_at).getTime() > now);
+  for (const b of running) {
+    const shift = Math.ceil((new Date(b.end_at).getTime() - now) / DAY_MS) * DAY_MS;
+    b.start_at = toIsoUtc(new Date(new Date(b.start_at).getTime() - shift));
+    b.end_at = toIsoUtc(new Date(new Date(b.end_at).getTime() - shift));
+  }
+  saveState(state);
+  return running.length;
+}
+
 /** Ends every live hold now. The next read turns those bookings EXPIRED (BR-BKG-02). */
 export function expirePendingHolds(): number {
   const state = loadState();

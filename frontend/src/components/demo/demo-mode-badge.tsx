@@ -5,12 +5,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ChevronUp, FlaskConical, Hourglass, RotateCcw, TrendingUp } from "lucide-react";
+import { CalendarCheck, ChevronUp, FlaskConical, Hourglass, RotateCcw, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/auth/auth-provider";
 import { USE_MOCKS } from "@/lib/api/config";
-import { expirePendingHolds, resetDemoData, simulatePriceChange } from "@/lib/api/services/demo";
+import { expirePendingHolds, finishConfirmedSessions, resetDemoData, simulatePriceChange } from "@/lib/api/services/demo";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -53,6 +53,14 @@ export function DemoModeBadge() {
     );
   }
 
+  async function finishSessions() {
+    const count = await finishConfirmedSessions();
+    toast.info(
+      count ? `${count} confirmed ${count === 1 ? "session" : "sessions"} moved into the past` : "No confirmed sessions to finish",
+      { description: count ? "Reload the page to mark them completed." : undefined },
+    );
+  }
+
   const run = (action: () => Promise<void>) => async () => {
     setBusy(true);
     try {
@@ -66,6 +74,7 @@ export function DemoModeBadge() {
   const items = [
     { icon: TrendingUp, label: "Simulate price change", action: raisePrice },
     { icon: Hourglass, label: "Expire pending holds", action: expireHolds },
+    { icon: CalendarCheck, label: "Finish confirmed sessions", action: finishSessions },
     { icon: RotateCcw, label: "Reset demo data", action: reset },
   ];
 

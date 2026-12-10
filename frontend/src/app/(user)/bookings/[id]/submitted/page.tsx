@@ -6,6 +6,10 @@ import { LoadingState } from "@/components/states";
 
 export const metadata: Metadata = { title: "Request submitted" };
 
+// Renders only once the browser knows who is signed in (RequireAuth), so the
+// dev-time instant-navigation check doesn't apply.
+export const instant = false;
+
 // Step 3 of booking, from design/booking-request-submitted.
 export default function BookingSubmittedPage() {
   return (

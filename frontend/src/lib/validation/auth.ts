@@ -25,6 +25,20 @@ function checkEmail(errors: FieldErrors, email: string) {
   else if (!EMAIL_RE.test(email.trim())) errors.email = "Enter a valid email address.";
 }
 
+function checkNameAndPhone(errors: FieldErrors, values: { full_name: string; phone: string }) {
+  if (!values.full_name.trim()) errors.full_name = "Enter your full name.";
+  if (!values.phone.trim()) errors.phone = "Enter your mobile number.";
+  else if (!normalizePkMobile(values.phone)) {
+    errors.phone = "Enter a 10-digit mobile number, e.g. 300 1234567.";
+  }
+}
+
+export function validateProfile(values: { full_name: string; phone: string }): FieldErrors {
+  const errors: FieldErrors = {};
+  checkNameAndPhone(errors, values);
+  return errors;
+}
+
 export function validateLogin(values: { email: string; password: string }): FieldErrors {
   const errors: FieldErrors = {};
   checkEmail(errors, values.email);
@@ -40,12 +54,8 @@ export function validateRegister(values: {
   terms: boolean;
 }): FieldErrors {
   const errors: FieldErrors = {};
-  if (!values.full_name.trim()) errors.full_name = "Enter your full name.";
+  checkNameAndPhone(errors, values);
   checkEmail(errors, values.email);
-  if (!values.phone.trim()) errors.phone = "Enter your mobile number.";
-  else if (!normalizePkMobile(values.phone)) {
-    errors.phone = "Enter a 10-digit mobile number, e.g. 300 1234567.";
-  }
   if (!values.password) errors.password = "Choose a password.";
   else if (values.password.length < 8) errors.password = "Use at least 8 characters.";
   if (!values.terms) errors.terms = "Please accept the terms to continue.";

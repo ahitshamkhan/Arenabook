@@ -7,6 +7,7 @@ import { USE_MOCKS } from "@/lib/api/config";
 const ACCOUNTS = [
   { role: "Admin", email: "admin@arenabook.pk", password: "Admin@123" },
   { role: "Player", email: "player@arenabook.pk", password: "Player@123" },
+  { role: "Player 2", email: "player2@arenabook.pk", password: "Player@123" },
 ];
 
 /** Mock mode only: the seeded demo accounts, shown under the sign-in form. */

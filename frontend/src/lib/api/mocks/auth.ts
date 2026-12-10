@@ -13,6 +13,7 @@ import { Issues, fail, handle, iso, newId, requireUser } from "./http";
 
 const MAX_FAILED_LOGINS = 5;
 const FAILED_LOGIN_WINDOW_MS = 15 * 60_000;
+const VERIFICATION_TTL_MS = 24 * 60 * 60_000;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** E.164 Pakistani mobile: +92 then 10 digits starting with 3. */
@@ -43,8 +44,9 @@ function byEmail(state: MockState, email: string): MockUser | undefined {
   return state.users.find((u) => u.email.toLowerCase() === wanted);
 }
 
-function issueToken(user: MockUser): void {
+function issueToken(user: MockUser, now: Date): void {
   user.verification_token = crypto.getRandomValues(new Uint32Array(4)).join("");
+  user.verification_expires_at = iso(new Date(now.getTime() + VERIFICATION_TTL_MS));
   // Mirrors the backend dev note: the "email" is printed to the console.
   console.info(
     `[mock email] Verify ${user.email}: ${window.location.origin}/verify-email?token=${user.verification_token}`,
@@ -90,31 +92,34 @@ export function register(body: RegisterInput): Promise<User> {
       created_at: iso(now),
       password,
       verification_token: null,
+      verification_expires_at: null,
     };
-    issueToken(user);
+    issueToken(user, now);
     state.users.push(user);
     return toUser(user);
   });
 }
 
 export function verifyEmail(body: VerifyEmailInput): Promise<User> {
-  return handle((state) => {
+  return handle((state, now) => {
     const token = typeof body.token === "string" ? body.token : "";
     const user = token ? state.users.find((u) => u.verification_token === token) : undefined;
-    if (!user) {
-      fail(400, "INVALID_TOKEN", "This verification link is invalid or has already been used.");
+    const expired = !user?.verification_expires_at || new Date(user.verification_expires_at) <= now;
+    if (!user || expired) {
+      fail(400, "INVALID_TOKEN", "This verification link is invalid, has expired or was already used.");
     }
     user.email_verified = true;
     user.verification_token = null;
+    user.verification_expires_at = null;
     return toUser(user);
   });
 }
 
 /** Always succeeds (no account enumeration). A new token replaces the old one. */
 export function resendVerification(body: ResendVerificationInput): Promise<void> {
-  return handle((state) => {
+  return handle((state, now) => {
     const user = typeof body.email === "string" ? byEmail(state, body.email) : undefined;
-    if (user && !user.email_verified) issueToken(user);
+    if (user && !user.email_verified) issueToken(user, now);
     return undefined;
   });
 }

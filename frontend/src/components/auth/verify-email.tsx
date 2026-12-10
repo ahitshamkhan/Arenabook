@@ -27,6 +27,11 @@ type State =
 
 export function VerifyEmail() {
   const token = useSearchParams().get("token") ?? "";
+  // Keyed: a different link starts over instead of showing the last result.
+  return <Verify key={token} token={token} />;
+}
+
+function Verify({ token }: { token: string }) {
   const [state, setState] = useState<State>(
     token ? { status: "loading" } : { status: "invalid" },
   );
@@ -113,7 +118,7 @@ function InvalidToken({ hasToken }: { hasToken: boolean }) {
       </h1>
       <p className="mt-3 text-sm text-muted-foreground">
         {hasToken
-          ? "This verification link is invalid or has already been used. Links stop working when a newer one is sent."
+          ? "This verification link is invalid, has expired or was already used. Links work for 24 hours, and stop when a newer one is sent."
           : "This page needs the link from your verification email."}{" "}
         Enter your email and we&apos;ll send a fresh link.
       </p>

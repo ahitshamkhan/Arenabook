@@ -7,6 +7,10 @@ import { LoadingState } from "@/components/states";
 
 export const metadata: Metadata = { title: "Bookings" };
 
+// Renders only once the browser knows who is signed in (RequireAuth), so the
+// dev-time instant-navigation check doesn't apply.
+export const instant = false;
+
 // UC-BKG-002 to 005, 007 and 008, from design/bookings-and-requests. The list
 // reads its tab and filters from the URL, so it sits inside Suspense.
 export default function AdminBookingsPage() {

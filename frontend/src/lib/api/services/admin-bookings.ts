@@ -30,6 +30,7 @@ export async function rejectBooking(bookingId: string, reason: string): Promise<
     : post<AdminBooking>(path(bookingId, "reject"), { reason });
 }
 
+/** 409 SESSION_NOT_ENDED with details.end_at until the session has ended. */
 export async function completeBooking(bookingId: string): Promise<AdminBooking> {
   return USE_MOCKS
     ? (await mock()).completeBooking(bookingId)

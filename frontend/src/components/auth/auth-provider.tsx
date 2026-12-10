@@ -14,7 +14,7 @@ import {
 } from "react";
 
 import { ApiError } from "@/lib/api/errors";
-import type { LoginInput, RegisterInput, User } from "@/lib/api/models";
+import type { LoginInput, RegisterInput, UpdateProfileInput, User } from "@/lib/api/models";
 import * as auth from "@/lib/api/services/auth";
 
 /**
@@ -34,6 +34,8 @@ type AuthContextValue = {
   /** Creates an unverified account; does not sign in. */
   register: (input: RegisterInput) => Promise<User>;
   logout: () => Promise<void>;
+  /** PATCH /auth/me. The saved user replaces the current one, so the header updates too. */
+  updateProfile: (input: UpdateProfileInput) => Promise<User>;
   /** Re-reads /auth/me. Resolves with the user, or null when signed out. */
   refresh: () => Promise<User | null>;
 };
@@ -94,6 +96,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return user;
   }, []);
 
+  const updateProfile = useCallback(async (input: UpdateProfileInput) => {
+    const user = await auth.updateMe(input);
+    setState(signedIn(user));
+    return user;
+  }, []);
+
   const register = useCallback((input: RegisterInput) => auth.register(input), []);
 
   const logout = useCallback(async () => {
@@ -102,8 +110,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ ...state, login, register, logout, refresh }),
-    [state, login, register, logout, refresh],
+    () => ({ ...state, login, register, logout, updateProfile, refresh }),
+    [state, login, register, logout, updateProfile, refresh],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -38,7 +38,7 @@ export function SearchPanel() {
           </div>
         </div>
 
-        <label className="relative flex flex-1 items-center gap-3 rounded-lg bg-background px-4 py-2.5 focus-within:ring-3 focus-within:ring-ring/30">
+        <label className="relative flex flex-1 items-center gap-3 rounded-lg bg-background px-4 py-2.5 focus-within:ring-3 focus-within:ring-ring">
           <Trophy className="size-4 shrink-0 text-primary" aria-hidden />
           <span className="flex-1">
             <span className="block text-xs font-bold tracking-wider text-muted-foreground uppercase">

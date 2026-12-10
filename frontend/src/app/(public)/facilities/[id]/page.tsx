@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { FacilityDetail } from "@/components/facilities/facility-detail";
 import { LoadingState } from "@/components/states";
 
-export const metadata: Metadata = { title: "Facility" };
+export const metadata: Metadata = { title: "Facility details" };
 
 // UC-DIS-003, from design/smashzone-sports-complex. The id is a runtime param,
 // so the client component that reads it sits inside Suspense.

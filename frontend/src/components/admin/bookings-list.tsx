@@ -10,18 +10,19 @@ import { CalendarDays, X } from "lucide-react";
 import { BookingRow } from "@/components/admin/booking-row";
 import { labelClass } from "@/components/forms/form-parts";
 import { Pagination } from "@/components/layout/pagination";
+import { TabLinks } from "@/components/layout/tab-links";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getErrorMessage } from "@/lib/api/errors";
-import type { AdminBooking, AdminBookingsQuery, BookingStatus } from "@/lib/api/models";
+import { fetchAll, pageOf } from "@/lib/api/fetch-all";
+import type { AdminBooking, BookingStatus } from "@/lib/api/models";
 import { listAdminBookings } from "@/lib/api/services/admin-bookings";
 import { listMyFacilities } from "@/lib/api/services/admin-facilities";
 import type { Paginated } from "@/lib/api/types";
 import { useResource } from "@/lib/hooks/use-resource";
 import { isLocalDate } from "@/lib/time";
-import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 10;
 const ALL = "all";
@@ -49,15 +50,6 @@ export function adminBookingsHref({ tab, facility, date, page }: Filters): strin
   return `/admin/bookings?${query}`;
 }
 
-async function fetchAll(query: AdminBookingsQuery): Promise<AdminBooking[]> {
-  const items: AdminBooking[] = [];
-  for (let page = 1; ; page++) {
-    const result = await listAdminBookings({ ...query, page, page_size: 100 });
-    items.push(...result.items);
-    if (result.items.length === 0 || items.length >= result.total) return items;
-  }
-}
-
 /**
  * The API filters by one status at a time. Single-status tabs use its
  * pagination directly; Past covers several, so every status is fetched, merged
@@ -69,10 +61,9 @@ async function loadBookings({ tab, facility, date, page }: Filters): Promise<Pag
   if (statuses.length === 1) {
     return listAdminBookings({ ...query, status: statuses[0], page, page_size: PAGE_SIZE });
   }
-  const all = (await Promise.all(statuses.map((status) => fetchAll({ ...query, status })))).flat();
+  const all = (await Promise.all(statuses.map((status) => fetchAll((paging) => listAdminBookings({ ...query, status, ...paging }))))).flat();
   all.sort((a, b) => b.start_at.localeCompare(a.start_at));
-  const from = (page - 1) * PAGE_SIZE;
-  return { items: all.slice(from, from + PAGE_SIZE), total: all.length, page, page_size: PAGE_SIZE };
+  return pageOf(all, page, PAGE_SIZE);
 }
 
 export function AdminBookings() {
@@ -102,22 +93,12 @@ export function AdminBookings() {
   return (
     <div className="flex flex-col gap-6 pb-14">
       <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
-        <nav aria-label="Booking status" className="flex w-fit gap-1 rounded-full bg-muted p-1.5">
-          {TABS.map((t) => (
-            <Link
-              key={t.value}
-              href={adminBookingsHref({ ...filters, tab: t.value, page: 1 })}
-              scroll={false}
-              aria-current={t.value === filters.tab ? "page" : undefined}
-              className={cn(
-                "inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                t.value === filters.tab ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {t.label}
-            </Link>
-          ))}
-        </nav>
+        <TabLinks
+          label="Booking status"
+          tabs={TABS}
+          current={filters.tab}
+          hrefFor={(tab) => adminBookingsHref({ ...filters, tab, page: 1 })}
+        />
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           {/* gap, not space-y: Select adds a hidden input that space-y would give a margin. */}

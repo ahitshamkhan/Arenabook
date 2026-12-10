@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu } from "lucide-react";
 
+import { useAuth } from "@/components/auth/auth-provider";
 import { MobileAccount } from "@/components/auth/account-controls";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,12 +19,13 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { isActivePath, siteNav } from "@/lib/navigation";
+import { isActivePath, siteNavFor } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const { user } = useAuth();
   const close = () => setOpen(false);
 
   return (
@@ -50,7 +52,7 @@ export function MobileNav() {
         </SheetHeader>
 
         <nav aria-label="Mobile" className="flex flex-col gap-1 p-4">
-          {siteNav.map((item) => {
+          {siteNavFor(user).map((item) => {
             const active = isActivePath(pathname, item);
             return (
               <Link
@@ -59,7 +61,7 @@ export function MobileNav() {
                 onClick={close}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-full px-4 py-3 text-sm font-semibold transition-colors",
+                  "rounded-full px-4 py-3 text-sm font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring",
                   active
                     ? "bg-foreground text-background"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",

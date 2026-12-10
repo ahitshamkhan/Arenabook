@@ -3,7 +3,7 @@
 // Client component: renders inside BookingLoader with a live countdown.
 
 import Link from "next/link";
-import { CalendarDays, Check, Clock, LayoutGrid, Search, Wallet } from "lucide-react";
+import { CalendarDays, Check, Clock, LayoutGrid, Search, Ticket, Wallet } from "lucide-react";
 
 import { BookingLoader, type BookingViewProps } from "@/components/booking/booking-loader";
 import { BookingStatusBadge } from "@/components/booking/booking-status-badge";
@@ -108,8 +108,12 @@ function Submitted({ booking: b, refresh }: BookingViewProps) {
           ) : null}
           <div className="flex flex-col gap-3">
             <Link href={`/bookings/${b.id}`} className={buttonVariants({ variant: "dark", size: "lg" })}>
-              <CalendarDays aria-hidden />
+              <Ticket aria-hidden />
               View this booking
+            </Link>
+            <Link href="/bookings" className={buttonVariants({ variant: "outline", size: "lg" })}>
+              <CalendarDays aria-hidden />
+              My bookings
             </Link>
             <Link href="/facilities" className={buttonVariants({ variant: "outline", size: "lg" })}>
               <Search aria-hidden />

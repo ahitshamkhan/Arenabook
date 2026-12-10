@@ -1,6 +1,6 @@
 /**
- * Demo seed: one ADMIN, one verified USER, two PUBLISHED facilities in
- * Islamabad covering all four sports, plus two bookings for the player.
+ * Demo seed: one ADMIN, two verified USERs, two PUBLISHED facilities in
+ * Islamabad covering all four sports, plus two bookings for the first player.
  * Booking times are relative to "now" so the demo always has an upcoming game.
  */
 import type { Court, DayOfWeek, HoursDay } from "@/lib/api/models";
@@ -13,10 +13,12 @@ import { priceSession } from "./rules";
 export const DEMO_ACCOUNTS = {
   admin: { email: "admin@arenabook.pk", password: "Admin@123" },
   player: { email: "player@arenabook.pk", password: "Player@123" },
+  player2: { email: "player2@arenabook.pk", password: "Player@123" },
 } as const;
 
 const ADMIN_ID = "0b6f1c3e-8a52-4d1e-9a01-3f5c2b7d9e10";
 const PLAYER_ID = "5d2a9e47-1c3b-4f86-b2d0-7e8a6c4f1b21";
+const PLAYER2_ID = "8c4f7b12-6e9d-4a35-b7c8-1d2e3f4a5b62";
 const SMASHZONE_ID = "a1c4e7f0-2b5d-4e8a-9c1f-6d3b8e2a7c40";
 const NETS_ID = "b7e2d9c4-5a1f-4c3e-8b6d-2f9a4e7c1d50";
 
@@ -62,6 +64,7 @@ export function createSeed(now: Date): MockState {
       created_at: SEEDED_AT,
       password: DEMO_ACCOUNTS.admin.password,
       verification_token: null,
+      verification_expires_at: null,
     },
     {
       id: PLAYER_ID,
@@ -73,6 +76,20 @@ export function createSeed(now: Date): MockState {
       created_at: SEEDED_AT,
       password: DEMO_ACCOUNTS.player.password,
       verification_token: null,
+      verification_expires_at: null,
+    },
+    {
+      // Second customer, for showing a slot being taken by someone else.
+      id: PLAYER2_ID,
+      full_name: "Hassan Ali",
+      email: DEMO_ACCOUNTS.player2.email,
+      phone: "+923335556677",
+      role: "USER",
+      email_verified: true,
+      created_at: SEEDED_AT,
+      password: DEMO_ACCOUNTS.player2.password,
+      verification_token: null,
+      verification_expires_at: null,
     },
   ];
 
@@ -191,7 +208,7 @@ export function createSeed(now: Date): MockState {
   ];
 
   return {
-    version: 2,
+    version: 3,
     users,
     facilities: [smashzone, nets],
     court_schedules,

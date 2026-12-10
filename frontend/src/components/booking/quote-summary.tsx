@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2 } from "lucide-react";
 
 import { useAuth } from "@/components/auth/auth-provider";
+import { AdminBookingNote } from "@/components/booking/admin-booking-note";
 import { PriceBreakdown } from "@/components/booking/price-breakdown";
 import { Button } from "@/components/ui/button";
 import { ApiError, getErrorMessage } from "@/lib/api/errors";
@@ -29,6 +30,7 @@ type Props = {
 export function QuoteSummary(props: Props) {
   const { facility, court, selection } = props;
   const { start, duration } = selection;
+  const { user } = useAuth();
   return (
     <aside
       id="summary"
@@ -63,6 +65,8 @@ export function QuoteSummary(props: Props) {
       </dl>
       {start ? (
         <LiveQuote key={`${court.id}:${start}:${duration}`} {...props} start={start} />
+      ) : user?.role === "ADMIN" ? (
+        <AdminBookingNote className="mt-6 bg-card" />
       ) : (
         <ContinueButton disabled />
       )}
@@ -95,7 +99,7 @@ function ContinueButton({ disabled, onClick }: { disabled?: boolean; onClick?: (
 
 function LiveQuote({ facility, court, selection, start, onUnavailable }: Props & { start: string }) {
   const router = useRouter();
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const end = endOf(start, selection.duration);
   const { state, reload } = useResource(
     () =>
@@ -140,12 +144,18 @@ function LiveQuote({ facility, court, selection, start, onUnavailable }: Props &
   return (
     <>
       <PriceBreakdown price={state.data} />
-      <ContinueButton disabled={status === "loading"} onClick={next} />
-      <p className="mt-3 text-center text-xs text-sidebar-muted-foreground">
-        {status === "authenticated"
-          ? "Nothing is booked yet. You'll review your request next."
-          : "You'll sign in first. Your slot choice is kept."}
-      </p>
+      {user?.role === "ADMIN" ? (
+        <AdminBookingNote className="mt-6 bg-card" />
+      ) : (
+        <>
+          <ContinueButton disabled={status === "loading"} onClick={next} />
+          <p className="mt-3 text-center text-xs text-sidebar-muted-foreground">
+            {status === "authenticated"
+              ? "Nothing is booked yet. You'll review your request next."
+              : "You'll sign in first. Your slot choice is kept."}
+          </p>
+        </>
+      )}
     </>
   );
 }

@@ -119,6 +119,18 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Keyboard focus for plain links and buttons. Components that set
+     outline-none draw their own ring instead. */
+  :where(a, button, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Teal doesn't show on the dark surfaces, so the ring is mint there. */
+  footer,
+  section.bg-surface-dark,
+  aside.bg-surface-dark {
+    --ring: var(--accent);
+  }
   html {
     @apply font-sans;
   }

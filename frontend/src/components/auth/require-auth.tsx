@@ -65,13 +65,16 @@ export function RequireAuth({ role, frame = "page", children }: RequireAuthProps
           title="You don't have access"
           description={
             <>
-              This area is for facility administrators. You&apos;re signed in as{" "}
+              {role === "ADMIN"
+                ? "This area is for facility administrators."
+                : "Admin accounts can't book courts, so this page is for players."}{" "}
+              You&apos;re signed in as{" "}
               <span className="font-semibold text-foreground">{user.email}</span>.
             </>
           }
           action={
             <Link href={homePathFor(user)} className={buttonVariants()}>
-              Go to my dashboard
+              {user.role === "ADMIN" ? "Go to the admin area" : "Go to my dashboard"}
             </Link>
           }
         />

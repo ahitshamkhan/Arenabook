@@ -5,6 +5,10 @@ import { Muted, PageHeader } from "@/components/layout/page-header";
 
 export const metadata: Metadata = { title: "Pricing" };
 
+// Renders only once the browser knows who is signed in (RequireAuth), so the
+// dev-time instant-navigation check doesn't apply.
+export const instant = false;
+
 // Sidebar shortcut: rates live in each facility's Pricing tab.
 export default function AdminPricingPage() {
   return (

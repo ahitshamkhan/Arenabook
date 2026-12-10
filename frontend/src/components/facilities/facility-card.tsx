@@ -11,7 +11,7 @@ import { formatMoney } from "@/lib/money";
 export function FacilityCard({ facility: f }: { facility: FacilityCardData }) {
   const href = `/facilities/${f.id}`;
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow focus-within:ring-3 focus-within:ring-ring/50 hover:shadow-md">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow focus-within:ring-3 focus-within:ring-ring hover:shadow-md">
       <div className="relative h-52 overflow-hidden bg-foreground">
         <SportPhoto sports={f.sports} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
         <span className="absolute top-4 right-4 rounded-full bg-foreground/80 px-3 py-1 text-xs font-semibold text-white backdrop-blur">

@@ -76,10 +76,16 @@ export function rejectBooking(id: string, body: RejectBookingInput): Promise<Adm
   });
 }
 
+/** Allowed once the session has ended (UC-BKG-006 alt 4.b). */
 export function completeBooking(id: string): Promise<AdminBooking> {
   return handle((state, now) => {
     const booking = managedBooking(state, id);
     if (booking.status !== "CONFIRMED") invalidState(booking);
+    if (new Date(booking.end_at) > now) {
+      fail(409, "SESSION_NOT_ENDED", "You can mark a booking completed once its session has ended.", {
+        end_at: booking.end_at,
+      });
+    }
     booking.status = "COMPLETED";
     booking.updated_at = iso(now);
     return adminView(state, booking);

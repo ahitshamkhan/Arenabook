@@ -19,12 +19,12 @@ import {
 } from "@/components/forms/form-parts";
 import { IconInput } from "@/components/auth/icon-input";
 import { PasswordInput } from "@/components/auth/password-input";
+import { PHONE_HINT, PhoneInput } from "@/components/auth/phone-input";
 import {
   DemoVerifyLink,
   ResendVerificationButton,
 } from "@/components/auth/verification-actions";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, getErrorMessage } from "@/lib/api/errors";
 import { fieldErrorsFrom, passwordRequirementsFrom } from "@/lib/api/validation";
@@ -153,25 +153,14 @@ function RegisterForm({ onRegistered }: { onRegistered: (email: string) => void 
           label="Phone number"
           error={errors.phone}
           hintId="phone-hint"
-          hint="Pakistani mobile number, without the leading 0."
+          hint={PHONE_HINT}
         >
-          <div className="relative">
-            <span className="pointer-events-none absolute top-1/2 left-5 flex -translate-y-1/2 items-center gap-2 text-base font-semibold sm:text-sm">
-              +92
-              <span aria-hidden className="h-4 w-px bg-border" />
-            </span>
-            <Input
-              id="phone"
-              name="phone"
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel-national"
-              placeholder="300 1234567"
-              className="pl-16"
-              required
-              {...describedBy("phone", errors.phone, "phone-hint")}
-            />
-          </div>
+          <PhoneInput
+            id="phone"
+            name="phone"
+            required
+            {...describedBy("phone", errors.phone, "phone-hint")}
+          />
         </Field>
 
         <Field
@@ -271,7 +260,7 @@ function CheckEmail({ email }: { email: string }) {
 
       <div className="mt-8 space-y-4 rounded-xl border bg-muted/40 p-5">
         <p className="text-sm text-muted-foreground">
-          Didn&apos;t get it? Check your spam folder, or send a new link. Older links stop working.
+          Didn&apos;t get it? Check your spam folder, or send a new link. Links work for 24 hours, and older ones stop working.
         </p>
         <ResendVerificationButton email={email} />
         <DemoVerifyLink email={email} />

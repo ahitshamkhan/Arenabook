@@ -45,20 +45,12 @@ Both values are read at build time, so restart `npm run dev` after changing them
 - Verification "emails" are printed to the browser console, like the backend's
   dev console. The check-email screen and the login page also offer
   **Verify now (demo)**.
-- **Reset demo data**: the "Demo data · Reset" badge in the bottom-left corner
-  restores the seed and signs you out. In code: `resetDemoData()` from
-  `src/lib/api/services/demo.ts`.
-
-Demo accounts:
-
-| Role | Email | Password |
-| --- | --- | --- |
-| ADMIN | `admin@arenabook.pk` | `Admin@123` |
-| USER (verified) | `player@arenabook.pk` | `Player@123` |
+- The **Demo data** button in the bottom-right corner opens the demo menu
+  (see [Demo menu](#demo-menu)).
 
 Seeded data: two published facilities in Islamabad, SmashZone Sports Complex
 (F-10: badminton, table tennis, padel) and The Nets Arena (I-8: indoor cricket,
-badminton), with hours, court pricing and two bookings for the player.
+badminton), with hours, court pricing and two bookings for the first player.
 
 ### Real API
 
@@ -67,6 +59,87 @@ restart the dev server. The backend must allow CORS from
 `http://localhost:3000` exactly, with credentials, because every request sends
 the session cookie (`credentials: "include"`). `/status` checks that the API is
 reachable.
+
+## Demo script
+
+Needs mock mode (above). Run `npm run build`, then `npm start`, and open
+http://localhost:3000. The build downloads the fonts once; after that
+`npm start` works offline. (`npm run dev` works too, but it compiles pages on
+first visit and fetches the fonts itself.) Choose **Demo data →
+Reset demo data** so you start from the seed.
+
+### Demo accounts
+
+| Role | Name | Email | Password |
+| --- | --- | --- | --- |
+| ADMIN | Usman Tariq | `admin@arenabook.pk` | `Admin@123` |
+| USER | Daniyal Khan | `player@arenabook.pk` | `Player@123` |
+| USER | Hassan Ali | `player2@arenabook.pk` | `Player@123` |
+
+The sign-in page lists them too. Admin accounts can't book courts.
+
+### 1. The admin sets up and publishes a venue
+
+1. Sign in as the **admin**. You land on the Overview.
+2. **New facility**: name `Rawal Padel Club`, address `Street 1, E-7 Markaz`,
+   area `E-7`, phone `+92 51 1234567`. **Create facility**. It's a draft, and
+   the Courts tab opens.
+3. **Add court**: name `Padel Court 1`, sport **Padel**, then **Add court**.
+4. **Hours** tab: switch **Monday** open, **Copy Monday to all days**,
+   **Save hours**.
+5. **Pricing** tab: normal `4000`, weekend `4500`, **Save prices**.
+6. **Publish** tab: every item is ticked. **Publish facility**.
+7. **Log out** (top right).
+
+### 2. The player finds it and requests a booking
+
+1. **Explore Facilities**, then the **Padel** filter. Open **Rawal Padel Club**.
+2. **Book a court**, pick tomorrow and any free slot. The price appears.
+3. **Continue**, and sign in as **player**. Your slot is still selected:
+   **Continue** again.
+4. **Request booking**. The submitted page counts down the 30-minute hold.
+5. **My bookings** lists the request as Pending. Open the account menu (your
+   name, top right) and **Log out**.
+
+### 3. The admin approves it
+
+1. Sign in as the **admin** and click the **Pending bookings** card.
+2. **Approve** Daniyal Khan's request. It moves to the **Confirmed** tab.
+3. **Log out**.
+
+### 4. The player sees it confirmed
+
+1. Sign in as **player**. The dashboard shows Rawal Padel Club as **Confirmed**.
+
+### More to show
+
+- **Reject:** request another slot, then as the admin choose **Reject** and give
+  a reason. The player sees the reason on the booking.
+- **Withdraw:** on a pending booking's page, **Withdraw request**.
+- **Price change:** on the review page, **Demo data → Simulate price change**,
+  then **Request booking**. The dialog shows the old and new totals.
+- **Slot taken** (tabs share one login):
+  1. Tab A, as **player**: stop on the review page and copy its address.
+  2. Tab B: log out, sign in as **player2**, open that address and
+     **Request booking**. Then log out and sign back in as **player**.
+  3. Tab A, without reloading: **Request booking** shows
+     "This slot was just taken".
+- **Expired hold:** with a request pending, **Demo data → Expire pending holds**
+  and reload.
+- **Mark completed:** with a booking confirmed, **Demo data → Finish confirmed
+  sessions**. As the admin, open **Bookings → Confirmed** (reload if it was
+  already open) and **Mark completed**.
+
+### Demo menu
+
+| Item | What it does |
+| --- | --- |
+| Simulate price change | Adds PKR 200/hr to the court on screen (or the first court) |
+| Expire pending holds | Ends every pending hold, so those requests expire |
+| Finish confirmed sessions | Moves confirmed sessions into the past, so they can be marked completed or no-show |
+| Reset demo data | Restores the seed and signs you out |
+
+After any item except Reset, reload pages that were already open.
 
 ## Where things live
 
