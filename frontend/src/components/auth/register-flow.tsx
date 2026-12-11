@@ -1,11 +1,11 @@
 "use client";
 
 // Client component: form state, submit handling, API errors, and swapping
-// the form for the "check your email" screen after success.
+// the form for the 6-digit code screen after success.
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { ArrowRight, Mail, MailCheck, User } from "lucide-react";
+import { ArrowRight, Mail, User } from "lucide-react";
 
 import { useAuth } from "@/components/auth/auth-provider";
 import {
@@ -20,10 +20,7 @@ import {
 import { IconInput } from "@/components/auth/icon-input";
 import { PasswordInput } from "@/components/auth/password-input";
 import { PHONE_HINT, PhoneInput } from "@/components/auth/phone-input";
-import {
-  DemoVerifyLink,
-  ResendVerificationButton,
-} from "@/components/auth/verification-actions";
+import { VerifyCode } from "@/components/auth/verify-code";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { ApiError, getErrorMessage } from "@/lib/api/errors";
@@ -37,7 +34,7 @@ import {
 export function RegisterFlow() {
   const [registeredEmail, setRegisteredEmail] = useState("");
   return registeredEmail ? (
-    <CheckEmail email={registeredEmail} />
+    <VerifyCode email={registeredEmail} />
   ) : (
     <RegisterForm onRegistered={setRegisteredEmail} />
   );
@@ -236,45 +233,5 @@ function RegisterForm({ onRegistered }: { onRegistered: (email: string) => void 
         </Link>
       </p>
     </>
-  );
-}
-
-/** Shown after a successful registration (account is created but unverified). */
-function CheckEmail({ email }: { email: string }) {
-  return (
-    <div>
-      <span className="mb-6 flex size-14 items-center justify-center rounded-full bg-brand-mint text-primary">
-        <MailCheck className="size-6" aria-hidden />
-      </span>
-      <p className="mb-1 text-xs font-bold tracking-widest text-primary uppercase">
-        Almost there
-      </p>
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-        Check your email to verify your account
-      </h1>
-      <p className="mt-3 text-sm text-muted-foreground">
-        We sent a verification link to{" "}
-        <span className="font-semibold text-foreground">{email}</span>. Open it to
-        activate your account, then sign in.
-      </p>
-
-      <div className="mt-8 space-y-4 rounded-xl border bg-muted/40 p-5">
-        <p className="text-sm text-muted-foreground">
-          Didn&apos;t get it? Check your spam folder, or send a new link. Links work for 24 hours, and older ones stop working.
-        </p>
-        <ResendVerificationButton email={email} />
-        <DemoVerifyLink email={email} />
-      </div>
-
-      <p className="mt-8 text-center text-sm text-muted-foreground">
-        Verified already?{" "}
-        <Link
-          href="/login"
-          className="font-semibold text-primary transition-colors hover:text-brand-teal"
-        >
-          Sign in
-        </Link>
-      </p>
-    </div>
   );
 }

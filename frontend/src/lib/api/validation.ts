@@ -31,6 +31,13 @@ export function passwordRequirementsFrom(err: unknown): string[] {
   return Array.isArray(list) ? list.filter((r): r is string => typeof r === "string") : [];
 }
 
+/** 429 details.retry_after_seconds as a positive number, else null. */
+export function retryAfterSecondsFrom(err: unknown): number | null {
+  if (!(err instanceof ApiError) || err.status !== 429) return null;
+  const seconds = err.details.retry_after_seconds;
+  return typeof seconds === "number" && seconds > 0 ? seconds : null;
+}
+
 /** Only same-site paths are allowed after login (blocks open redirects like //evil.com). */
 export function safeNextPath(value: string | null | undefined): string | null {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {

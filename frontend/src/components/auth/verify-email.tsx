@@ -6,16 +6,16 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AtSign, CheckCircle2, MailCheck, MailX } from "lucide-react";
+import { AtSign, MailCheck, MailX } from "lucide-react";
 
 import { Field, SubmitButton, describedBy } from "@/components/forms/form-parts";
+import { EmailVerified } from "@/components/auth/email-verified";
 import { IconInput } from "@/components/auth/icon-input";
 import {
   ResendStatusText,
   useResendVerification,
 } from "@/components/auth/verification-actions";
 import { ErrorState, LoadingState } from "@/components/states";
-import { buttonVariants } from "@/components/ui/button";
 import { ApiError, getErrorMessage } from "@/lib/api/errors";
 import { verifyEmail } from "@/lib/api/services/auth";
 
@@ -69,26 +69,7 @@ function Verify({ token }: { token: string }) {
     );
   }
 
-  if (state.status === "success") {
-    return (
-      <div className="text-center">
-        <span className="mx-auto mb-6 flex size-14 items-center justify-center rounded-full bg-brand-mint text-primary">
-          <CheckCircle2 className="size-6" aria-hidden />
-        </span>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Email verified</h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">{state.email}</span> is confirmed.
-          You can sign in now.
-        </p>
-        <Link
-          href="/login"
-          className={buttonVariants({ size: "lg", className: "mt-8 w-full" })}
-        >
-          Sign in to ArenaBook
-        </Link>
-      </div>
-    );
-  }
+  if (state.status === "success") return <EmailVerified email={state.email} />;
 
   return <InvalidToken hasToken={!!token} />;
 }

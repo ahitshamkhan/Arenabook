@@ -33,7 +33,10 @@ export type RegisterInput = {
 };
 
 export type LoginInput = { email: string; password: string };
-export type VerifyEmailInput = { token: string };
+/** The token from the emailed link, or the email with its 6-digit code. Never both. */
+export type VerifyEmailInput =
+  | { token: string; email?: never; code?: never }
+  | { email: string; code: string; token?: never };
 export type ResendVerificationInput = { email: string };
 export type UpdateProfileInput = { full_name: string; phone: string };
 

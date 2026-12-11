@@ -10,6 +10,15 @@ import { addDays, localToUtc, toIsoUtc, todayLocal } from "@/lib/time";
 import type { MockBooking, MockFacility, MockState, MockUser } from "./db";
 import { priceSession } from "./rules";
 
+/** Verification fields of an account with nothing pending. */
+export const NO_VERIFICATION = {
+  verification_token: null,
+  verification_expires_at: null,
+  verification_code: null,
+  verification_code_expires_at: null,
+  verification_code_attempts: 0,
+} satisfies Partial<MockUser>;
+
 export const DEMO_ACCOUNTS = {
   admin: { email: "admin@arenabook.pk", password: "Admin@123" },
   player: { email: "player@arenabook.pk", password: "Player@123" },
@@ -63,8 +72,7 @@ export function createSeed(now: Date): MockState {
       email_verified: true,
       created_at: SEEDED_AT,
       password: DEMO_ACCOUNTS.admin.password,
-      verification_token: null,
-      verification_expires_at: null,
+      ...NO_VERIFICATION,
     },
     {
       id: PLAYER_ID,
@@ -75,8 +83,7 @@ export function createSeed(now: Date): MockState {
       email_verified: true,
       created_at: SEEDED_AT,
       password: DEMO_ACCOUNTS.player.password,
-      verification_token: null,
-      verification_expires_at: null,
+      ...NO_VERIFICATION,
     },
     {
       // Second customer, for showing a slot being taken by someone else.
@@ -88,8 +95,7 @@ export function createSeed(now: Date): MockState {
       email_verified: true,
       created_at: SEEDED_AT,
       password: DEMO_ACCOUNTS.player2.password,
-      verification_token: null,
-      verification_expires_at: null,
+      ...NO_VERIFICATION,
     },
   ];
 
@@ -208,12 +214,13 @@ export function createSeed(now: Date): MockState {
   ];
 
   return {
-    version: 3,
+    version: 4,
     users,
     facilities: [smashzone, nets],
     court_schedules,
     bookings,
     session_user_id: null,
     login_failures: {},
+    verification_resends: {},
   };
 }

@@ -20,6 +20,11 @@ export type MockUser = User & {
   verification_token: string | null;
   /** The token stops working 24 hours after it was sent. */
   verification_expires_at: string | null;
+  /** Current 6-digit code; null once used, or after too many wrong guesses. */
+  verification_code: string | null;
+  verification_code_expires_at: string | null;
+  /** Wrong guesses at the current code. */
+  verification_code_attempts: number;
 };
 
 /** Facility with every court (active or not) and its owning admin. */
@@ -52,10 +57,12 @@ export type MockState = {
   session_user_id: string | null;
   /** Failed login timestamps (ms) per lower-cased email, for TOO_MANY_ATTEMPTS. */
   login_failures: Record<string, number[]>;
+  /** Resend request timestamps (ms) per lower-cased email, for TOO_MANY_ATTEMPTS. */
+  verification_resends: Record<string, number[]>;
 };
 
 /** Bump when the seed or shape changes: older saved data is replaced by the new seed. */
-export const STATE_VERSION = 3;
+export const STATE_VERSION = 4;
 const STORAGE_KEY = "arenabook.mock-db";
 
 // Fallback store when localStorage is unavailable (server render, private mode).
