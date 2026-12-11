@@ -66,8 +66,18 @@ class UserSession(Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class VerificationKind(enum.StrEnum):
+    LINK = "LINK"  # the long token in the emailed link
+    CODE = "CODE"  # the 6-digit code
+
+
 class EmailVerificationToken(Base):
     __tablename__ = "email_verification_tokens"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('LINK', 'CODE')", name="ck_email_verification_tokens_kind"
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(
@@ -76,6 +86,33 @@ class EmailVerificationToken(Base):
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    kind: Mapped[VerificationKind] = mapped_column(
+        Enum(VerificationKind, native_enum=False, length=10),
+        default=VerificationKind.LINK,
+        server_default=VerificationKind.LINK.value,
+    )
+    # Wrong guesses so far. Only used for codes.
+    attempts: Mapped[int] = mapped_column(default=0, server_default="0")
+
+
+class VerificationResend(Base):
+    """One row per accepted resend request, to limit them per email."""
+
+    __tablename__ = "verification_resends"
+    __table_args__ = (
+        Index("ix_verification_resends_email_requested_at", "email", "requested_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    # Not a foreign key: emails with no account are limited in the same way.
+    email: Mapped[str] = mapped_column(String(254))
+    requested_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    @validates("email")
+    def _lowercase_email(self, key: str, value: str) -> str:
+        return value.lower()
 
 
 class LoginAttempt(Base):

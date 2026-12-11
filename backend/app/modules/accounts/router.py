@@ -29,6 +29,9 @@ def register(data: RegisterIn, db: Db) -> User:
 
 @router.post("/verify-email", response_model=UserOut)
 def verify_email(data: VerifyEmailIn, db: Db) -> User:
+    if data.email is not None and data.code is not None:
+        return service.verify_email_code(db, data.email, data.code)
+    assert data.token is not None  # VerifyEmailIn allows only these two ways.
     return service.verify_email(db, data.token)
 
 
