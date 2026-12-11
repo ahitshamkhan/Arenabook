@@ -7,6 +7,7 @@
 import type { User } from "@/lib/api/models";
 
 import { loadState, saveState } from "./db";
+import { NO_VERIFICATION } from "./seed";
 
 /**
  * Makes the real user the mock session user. A seeded account with the same
@@ -31,8 +32,7 @@ export function adoptRealUser(user: User): void {
     state.users.push({
       ...user,
       password: "",
-      verification_token: null,
-      verification_expires_at: null,
+      ...NO_VERIFICATION,
     });
   }
   state.session_user_id = user.id;

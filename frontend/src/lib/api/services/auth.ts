@@ -36,12 +36,20 @@ export async function register(body: RegisterInput): Promise<User> {
   return USE_MOCKS ? (await mock()).register(body) : post<User>("/auth/register", body);
 }
 
-/** 200 User. 400 INVALID_TOKEN. */
+/**
+ * Verifies by link token or by email + code. 200 User; does not sign in.
+ * Token: 400 INVALID_TOKEN. Code: 400 INVALID_CODE (wrong or expired), or
+ * 429 TOO_MANY_ATTEMPTS on the 5th wrong code, which then needs a resend.
+ */
 export async function verifyEmail(body: VerifyEmailInput): Promise<User> {
   return USE_MOCKS ? (await mock()).verifyEmail(body) : post<User>("/auth/verify-email", body);
 }
 
-/** Always 204, whether or not the account exists. */
+/**
+ * Sends a new link and code; older ones stop working. 204 whether or not the
+ * account exists. 429 TOO_MANY_ATTEMPTS with details.retry_after_seconds after
+ * 5 requests for one email in an hour.
+ */
 export async function resendVerification(body: ResendVerificationInput): Promise<void> {
   return USE_MOCKS
     ? (await mock()).resendVerification(body)

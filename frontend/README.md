@@ -79,8 +79,9 @@ booking a real court through the mocked bookings service).
 - Every call waits 300-600 ms so loading states are visible.
 - The session cookie is simulated, so signing in and out works across pages.
 - Verification "emails" are printed to the browser console, like the backend's
-  dev console. The check-email screen and the login page also offer
-  **Verify now (demo)**.
+  dev console: a 6-digit code (`OTP for <email>: 123456`, valid 10 minutes) and
+  a link (valid 24 hours). After registering, type the code, or use
+  **Verify now (demo)**, which opens the link. Login offers it too.
 - The **Demo data** button in the bottom-right corner opens the demo menu
   (see [Demo menu](#demo-menu)).
 
