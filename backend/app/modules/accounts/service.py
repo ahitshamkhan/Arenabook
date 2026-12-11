@@ -2,11 +2,13 @@ import hmac
 import math
 from datetime import UTC, datetime, timedelta
 
-from fastapi import status
+from fastapi import BackgroundTasks, status
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
+from app.core.email import send_email
 from app.core.errors import AppError
 from app.core.security import (
     hash_code,
@@ -16,6 +18,7 @@ from app.core.security import (
     new_token,
     verify_password,
 )
+from app.modules.accounts.emails import VERIFICATION_SUBJECT, verification_email
 from app.modules.accounts.models import (
     EmailVerificationToken,
     LoginAttempt,
@@ -34,14 +37,13 @@ RESEND_WINDOW = timedelta(hours=1)
 SESSION_TTL = timedelta(days=7)
 MAX_FAILED_LOGINS = 5
 FAILED_LOGIN_WINDOW = timedelta(minutes=15)
-VERIFY_URL = "http://localhost:3000/verify-email?token="
 
 # Checked when the email is unknown, so that login takes as long as it does for
 # a real account and the timing doesn't reveal which emails exist.
 _DUMMY_PASSWORD_HASH = hash_password("no account has this password")
 
 
-def register(db: Session, data: RegisterIn) -> User:
+def register(db: Session, data: RegisterIn, background: BackgroundTasks) -> User:
     failed_rules = _failed_password_rules(data.password)
     if failed_rules:
         raise AppError(
@@ -70,7 +72,7 @@ def register(db: Session, data: RegisterIn) -> User:
     raw_token = _add_verification_token(db, user)
     code = _add_verification_code(db, user)
     db.commit()
-    _send_verification(user.email, raw_token, code)
+    _send_verification(background, user.email, raw_token, code)
     return user
 
 
@@ -136,7 +138,9 @@ def verify_email_code(db: Session, email: str, code: str) -> User:
     return user
 
 
-def resend_verification(db: Session, email: str) -> None:
+def resend_verification(
+    db: Session, email: str, background: BackgroundTasks
+) -> None:
     _count_resend(db, email)
     # Locked, so this waits for any code check in progress for the same user.
     user = _find_user(db, email, lock=True)
@@ -155,7 +159,7 @@ def resend_verification(db: Session, email: str) -> None:
     raw_token = _add_verification_token(db, user)
     code = _add_verification_code(db, user)
     db.commit()
-    _send_verification(user.email, raw_token, code)
+    _send_verification(background, user.email, raw_token, code)
 
 
 def login(db: Session, data: LoginIn) -> tuple[User, str]:
@@ -348,7 +352,17 @@ def _add_verification_code(db: Session, user: User) -> str:
     return code
 
 
-def _send_verification(email: str, raw_token: str, code: str) -> None:
-    # Stands in for a real email (see the contract's dev note).
-    print(f"VERIFY: {VERIFY_URL}{raw_token}", flush=True)
-    print(f"OTP for {email}: {code}", flush=True)
+def _send_verification(
+    background: BackgroundTasks, email: str, raw_token: str, code: str
+) -> None:
+    link = f"{settings.frontend_url.rstrip('/')}/verify-email?token={raw_token}"
+    if settings.is_development:
+        # Lets sign-up work without email settings. Never in production, where
+        # anyone who can read the logs could use these.
+        print(f"VERIFY: {link}", flush=True)
+        print(f"OTP for {email}: {code}", flush=True)
+
+    valid_minutes = int(CODE_TTL.total_seconds() // 60)
+    text, html = verification_email(code, link, valid_minutes)
+    # Runs after the response is sent, so a slow mail server delays nobody.
+    background.add_task(send_email, email, VERIFICATION_SUBJECT, text, html)

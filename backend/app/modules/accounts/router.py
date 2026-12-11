@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.auth import SESSION_COOKIE, CurrentUser
@@ -23,8 +23,8 @@ Db = Annotated[Session, Depends(get_db)]
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED, response_model=UserOut)
-def register(data: RegisterIn, db: Db) -> User:
-    return service.register(db, data)
+def register(data: RegisterIn, db: Db, background: BackgroundTasks) -> User:
+    return service.register(db, data, background)
 
 
 @router.post("/verify-email", response_model=UserOut)
@@ -36,8 +36,10 @@ def verify_email(data: VerifyEmailIn, db: Db) -> User:
 
 
 @router.post("/resend-verification", status_code=status.HTTP_204_NO_CONTENT)
-def resend_verification(data: ResendVerificationIn, db: Db) -> None:
-    service.resend_verification(db, data.email)
+def resend_verification(
+    data: ResendVerificationIn, db: Db, background: BackgroundTasks
+) -> None:
+    service.resend_verification(db, data.email, background)
 
 
 @router.post("/login", response_model=UserOut)

@@ -1,4 +1,5 @@
 import os
+import smtplib
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -15,6 +16,24 @@ from app.core.db import get_db
 from app.main import app
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(autouse=True)
+def default_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests give the same result whatever backend/.env says."""
+    monkeypatch.setattr(settings, "app_env", "development")
+    monkeypatch.setattr(settings, "frontend_url", "http://localhost:3000")
+
+
+@pytest.fixture(autouse=True)
+def no_real_email(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests never contact a mail server, even if backend/.env has SMTP settings."""
+
+    def blocked(*args: object, **kwargs: object) -> None:
+        raise AssertionError("a test tried to use real SMTP")
+
+    monkeypatch.setattr(smtplib, "SMTP", blocked)
+    monkeypatch.setattr(settings, "smtp_host", None)
 
 
 @pytest.fixture(scope="session")
