@@ -1,9 +1,16 @@
 import re
 import uuid
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Self
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, StringConstraints
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    StringConstraints,
+    model_validator,
+)
 from pydantic_core import PydanticCustomError
 
 from app.modules.accounts.models import Role
@@ -40,7 +47,21 @@ class RegisterIn(BaseModel):
 
 
 class VerifyEmailIn(BaseModel):
-    token: str
+    """Either the token from the link, or the email and its 6-digit code."""
+
+    token: str | None = None
+    email: Email | None = None
+    code: str | None = None
+
+    @model_validator(mode="after")
+    def _one_way_only(self) -> Self:
+        by_link = self.token is not None
+        sent = (by_link, self.email is not None, self.code is not None)
+        if sent not in ((True, False, False), (False, True, True)):
+            raise PydanticCustomError(
+                "verify_email_input", "Send either a token, or an email and a code"
+            )
+        return self
 
 
 class ResendVerificationIn(BaseModel):

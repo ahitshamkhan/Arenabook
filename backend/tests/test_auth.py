@@ -1,4 +1,7 @@
+import hashlib
+import hmac
 import re
+import secrets
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
@@ -20,6 +23,8 @@ from app.modules.accounts.models import (
     Role,
     User,
     UserSession,
+    VerificationKind,
+    VerificationResend,
 )
 
 AUTH = "/api/v1/auth"
@@ -73,6 +78,23 @@ def printed_token(capsys: pytest.CaptureFixture[str]) -> str:
     )
     assert len(links) == 1
     return links[0]
+
+
+def printed_code(capsys: pytest.CaptureFixture[str], email: str = EMAIL) -> str:
+    """The code from the one OTP line printed since the last call."""
+    codes = re.findall(
+        rf"^OTP for {re.escape(email)}: (\d{{6}})$", capsys.readouterr().out, re.MULTILINE
+    )
+    assert len(codes) == 1
+    return codes[0]
+
+
+def wrong(code: str) -> str:
+    return "000000" if code != "000000" else "000001"
+
+
+def send_code(client: TestClient, code: str, email: str = EMAIL):
+    return client.post(f"{AUTH}/verify-email", json={"email": email, "code": code})
 
 
 def fail_login(client: TestClient, times: int) -> None:
@@ -134,7 +156,11 @@ def test_register_stores_hashed_token_for_24_hours(
 ) -> None:
     client.post(f"{AUTH}/register", json=REGISTER_BODY)
 
-    token = db.scalars(select(EmailVerificationToken)).one()
+    token = db.scalars(
+        select(EmailVerificationToken).where(
+            EmailVerificationToken.kind == VerificationKind.LINK
+        )
+    ).one()
     assert token.token_hash == hash_token(printed_token(capsys))
     remaining = token.expires_at - datetime.now(UTC)
     assert timedelta(hours=23, minutes=59) < remaining <= timedelta(hours=24)
@@ -294,6 +320,158 @@ def test_verify_expired_token(
     assert db.scalars(select(User)).one().email_verified is False
 
 
+def test_verify_token_still_works_after_a_code_was_sent(
+    client: TestClient, db: Session, capsys: pytest.CaptureFixture[str]
+) -> None:
+    client.post(f"{AUTH}/register", json=REGISTER_BODY)
+
+    response = client.post(
+        f"{AUTH}/verify-email", json={"token": printed_token(capsys)}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["email_verified"] is True
+
+
+# --- verify-email with a code ---
+
+
+def test_code_verifies_the_email_once_and_does_not_log_in(
+    client: TestClient, capsys: pytest.CaptureFixture[str]
+) -> None:
+    registered = client.post(f"{AUTH}/register", json=REGISTER_BODY).json()
+    code = printed_code(capsys)
+
+    response = send_code(client, code, email=EMAIL.upper())
+
+    assert response.status_code == 200
+    assert response.json() == {**registered, "email_verified": True}
+    assert_error(client.get(f"{AUTH}/me"), 401, "NOT_AUTHENTICATED")
+    assert client.post(f"{AUTH}/login", json=LOGIN_BODY).status_code == 200
+    assert_error(send_code(client, code), 400, "INVALID_CODE")
+
+
+def test_code_still_works_after_four_wrong_guesses(
+    client: TestClient, db: Session, capsys: pytest.CaptureFixture[str]
+) -> None:
+    client.post(f"{AUTH}/register", json=REGISTER_BODY)
+    code = printed_code(capsys)
+
+    for _ in range(4):
+        assert_error(send_code(client, wrong(code)), 400, "INVALID_CODE")
+
+    assert db.scalars(select(User)).one().email_verified is False
+    assert send_code(client, code).status_code == 200
+
+
+def test_fifth_wrong_code_blocks_even_the_right_one(
+    client: TestClient, db: Session, capsys: pytest.CaptureFixture[str]
+) -> None:
+    client.post(f"{AUTH}/register", json=REGISTER_BODY)
+    code = printed_code(capsys)
+
+    for _ in range(4):
+        assert_error(send_code(client, wrong(code)), 400, "INVALID_CODE")
+    assert_error(send_code(client, wrong(code)), 429, "TOO_MANY_ATTEMPTS")
+
+    assert_error(send_code(client, code), 400, "INVALID_CODE")
+    assert db.scalars(select(User)).one().email_verified is False
+    # A new code starts with a fresh set of guesses.
+    client.post(f"{AUTH}/resend-verification", json={"email": EMAIL})
+    assert send_code(client, printed_code(capsys)).status_code == 200
+
+
+def test_expired_code(
+    client: TestClient, db: Session, capsys: pytest.CaptureFixture[str]
+) -> None:
+    client.post(f"{AUTH}/register", json=REGISTER_BODY)
+    db.execute(update(EmailVerificationToken).values(expires_at=datetime.now(UTC)))
+    db.commit()
+
+    assert_error(send_code(client, printed_code(capsys)), 400, "INVALID_CODE")
+
+
+def test_resend_invalidates_the_old_code(
+    client: TestClient, capsys: pytest.CaptureFixture[str]
+) -> None:
+    client.post(f"{AUTH}/register", json=REGISTER_BODY)
+    old_code = printed_code(capsys)
+    client.post(f"{AUTH}/resend-verification", json={"email": EMAIL})
+    new_code = printed_code(capsys)
+
+    assert_error(send_code(client, old_code), 400, "INVALID_CODE")
+    assert send_code(client, new_code).status_code == 200
+
+
+def test_resend_never_repeats_an_earlier_code(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # The second draw repeats the first, which would break the unique token_hash.
+    draws = iter([42, 42, 7])
+    monkeypatch.setattr(secrets, "randbelow", lambda limit: next(draws))
+
+    client.post(f"{AUTH}/register", json=REGISTER_BODY)
+    assert printed_code(capsys) == "000042"
+    response = client.post(f"{AUTH}/resend-verification", json={"email": EMAIL})
+
+    assert response.status_code == 204
+    assert printed_code(capsys) == "000007"
+
+
+def test_code_for_unknown_email_looks_like_a_wrong_code(
+    client: TestClient, capsys: pytest.CaptureFixture[str]
+) -> None:
+    client.post(f"{AUTH}/register", json=REGISTER_BODY)
+    code = printed_code(capsys)
+
+    unknown = send_code(client, code, email="nobody@example.com")
+
+    assert_error(unknown, 400, "INVALID_CODE")
+    assert unknown.json() == send_code(client, wrong(code)).json()
+
+
+def test_code_is_stored_only_as_hmac_for_10_minutes(
+    client: TestClient, db: Session, capsys: pytest.CaptureFixture[str]
+) -> None:
+    client.post(f"{AUTH}/register", json=REGISTER_BODY)
+    code = printed_code(capsys)
+
+    row = db.scalars(
+        select(EmailVerificationToken).where(
+            EmailVerificationToken.kind == VerificationKind.CODE
+        )
+    ).one()
+    expected = hmac.new(
+        settings.secret_key.encode(), f"{EMAIL}{code}".encode(), hashlib.sha256
+    ).hexdigest()
+    assert row.token_hash == expected
+    assert code not in [
+        str(getattr(row, column.key)) for column in row.__table__.columns
+    ]
+    remaining = row.expires_at - datetime.now(UTC)
+    assert timedelta(minutes=9) < remaining <= timedelta(minutes=10)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {},
+        {"email": EMAIL},
+        {"code": "123456"},
+        {"token": "abc", "email": EMAIL, "code": "123456"},
+    ],
+    ids=["nothing", "email-only", "code-only", "both-ways"],
+)
+def test_verify_needs_a_token_or_an_email_and_code(
+    client: TestClient, body: dict
+) -> None:
+    response = client.post(f"{AUTH}/verify-email", json=body)
+
+    assert_error(response, 422, "VALIDATION_ERROR")
+
+
 # --- resend-verification ---
 
 
@@ -326,8 +504,67 @@ def test_resend_does_nothing_for_unknown_or_verified_email(
     response = client.post(f"{AUTH}/resend-verification", json={"email": email})
 
     assert response.status_code == 204
-    assert "VERIFY:" not in capsys.readouterr().out
+    assert capsys.readouterr().out == ""
     assert db.scalar(select(func.count()).select_from(EmailVerificationToken)) == 0
+
+
+def resend(client: TestClient, email: str = EMAIL):
+    return client.post(f"{AUTH}/resend-verification", json={"email": email})
+
+
+@pytest.mark.parametrize("account", ["none", "unverified", "verified"])
+def test_resend_limit_is_the_same_for_every_email(
+    client: TestClient, make_user: MakeUser, account: str
+) -> None:
+    if account != "none":
+        make_user(verified=account == "verified")
+
+    for _ in range(5):
+        assert resend(client).status_code == 204
+    # Changing the case doesn't get around it.
+    error = assert_error(resend(client, EMAIL.upper()), 429, "TOO_MANY_ATTEMPTS")
+
+    assert set(error["details"]) == {"retry_after_seconds"}
+    assert 3500 < error["details"]["retry_after_seconds"] <= 3600
+    assert resend(client, "other@example.com").status_code == 204
+
+
+def test_resend_over_the_limit_sends_nothing_and_keeps_the_last_code(
+    client: TestClient, make_user: MakeUser, capsys: pytest.CaptureFixture[str]
+) -> None:
+    make_user(verified=False)
+    for _ in range(4):
+        resend(client)
+    capsys.readouterr()
+    resend(client)
+    last_code = printed_code(capsys)
+
+    assert_error(resend(client), 429, "TOO_MANY_ATTEMPTS")
+
+    assert capsys.readouterr().out == ""
+    assert send_code(client, last_code).status_code == 200
+
+
+def test_resend_allowed_again_once_the_oldest_request_is_an_hour_old(
+    client: TestClient, db: Session
+) -> None:
+    for _ in range(5):
+        resend(client)
+    oldest = db.scalars(
+        select(VerificationResend).order_by(VerificationResend.requested_at)
+    ).first()
+    assert oldest is not None
+
+    oldest.requested_at = datetime.now(UTC) - timedelta(minutes=50)
+    db.commit()
+    error = assert_error(resend(client), 429, "TOO_MANY_ATTEMPTS")
+    assert 590 < error["details"]["retry_after_seconds"] <= 600
+
+    # Refused requests aren't counted, so only one place is free and then used.
+    oldest.requested_at = datetime.now(UTC) - timedelta(hours=1)
+    db.commit()
+    assert resend(client).status_code == 204
+    assert_error(resend(client), 429, "TOO_MANY_ATTEMPTS")
 
 
 # --- login ---
